@@ -1,0 +1,14 @@
+{
+  "aspectRatio": 1.7777777777777777,
+  "source": "/raw-video/hero.mp4",
+  "desktop": {
+    "basePath": "/frames/desktop",
+    "frameCount": 96,
+    "fps": 24
+  },
+  "mobile": {
+    "basePath": "/frames/mobile",
+    "frameCount": 72,
+    "fps": 18
+  }
+}

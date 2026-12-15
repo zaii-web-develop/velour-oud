@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local test artifacts & duplicate root scratch media (canonical copies live in public/)
+.playwright-mcp
+hero.mp4.mp4
+start-frame.png.jpeg
+end-frame.png.jpeg
+velour-v2-desktop.png
+velour-v2-mobile.png
+scripts/*.png
+public/raw-video/
+public/images/bottle_*.jpg
+public/images/botanical_oud.jpg
+public/images/noir_velour.jpg
+public/images/royal_amber.jpg
+public/images/midnight_oud.jpg

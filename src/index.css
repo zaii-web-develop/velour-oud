@@ -1,0 +1,359 @@
+@import "tailwindcss";
+
+@theme {
+  /* Luxury Color Tokens */
+  --color-obsidian: #070709;
+  --color-glass-surface: #0C0C0F;
+  --color-surface-elevated: #141418;
+  --color-smoked-amber: #1C140D;
+  --color-champagne-gold: #C9A86A;
+  --color-brushed-gold: #D4AF37;
+  --color-on-brushed-gold: #1A1300;
+  --color-gold-bright: #E9C349;
+  --color-warm-ivory: #F4F1EA;
+  --color-on-surface-variant: #D4C4B8;
+
+  /* Typography Families */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-headline: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Cormorant Garamond", Georgia, serif;
+  --font-label: "Spline Sans Mono", "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "Spline Sans Mono", "JetBrains Mono", ui-monospace, monospace;
+
+  /* Studio Editorial Easing */
+  --ease-editorial: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+@layer base {
+  html {
+    background-color: #070709;
+    color: #F4F1EA;
+  }
+
+  body {
+    background-color: #070709;
+    color: #F4F1EA;
+    margin: 0;
+    padding: 0;
+    min-height: 100svh;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  ::selection {
+    background-color: #D4AF37;
+    color: #070709;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #070709;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(244, 241, 234, 0.16);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.5);
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.page-shell {
+  overflow-x: clip;
+  position: relative;
+}
+
+/* Dramatic Editorial Display Scale */
+.display-monolith {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(3.5rem, 9.5vw, 10rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.display-section {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 300;
+  font-size: clamp(2.75rem, 6.2vw, 6.5rem);
+  line-height: 0.94;
+  letter-spacing: -0.025em;
+}
+
+/* Whisper-quiet Studio Micro-Label */
+.micro-label {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: rgba(244, 241, 234, 0.5);
+}
+
+/* 1px Structural Hairline */
+.hairline-t {
+  border-top: 1px solid rgba(244, 241, 234, 0.1);
+}
+.hairline-b {
+  border-bottom: 1px solid rgba(244, 241, 234, 0.1);
+}
+.hairline-l {
+  border-left: 1px solid rgba(244, 241, 234, 0.1);
+}
+.hairline-all {
+  border: 1px solid rgba(244, 241, 234, 0.1);
+}
+
+/* Razor-Thin Animated Hairline Underline Link */
+.studio-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 4px;
+}
+
+.studio-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0.28);
+  transform-origin: left center;
+  transition: transform 0.65s cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.studio-link:hover::after,
+.studio-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Split-line mask container */
+.split-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.split-line-inner {
+  display: block;
+  will-change: transform;
+}
+
+.editorial-wipe {
+  will-change: clip-path, transform;
+}
+
+.velocity-media {
+  will-change: transform;
+}
+
+/* Smoked-amber radial aura behind active bottle */
+.velour-aura {
+  background:
+    radial-gradient(
+      ellipse 46% 36% at 50% 0%,
+      rgba(201, 168, 106, 0.08) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      circle at 42% 52%,
+      var(--aura-color, #1C140D) 0%,
+      rgba(28, 20, 13, 0.62) 26%,
+      rgba(12, 10, 10, 0.36) 50%,
+      #070709 76%
+    );
+  transition: background 850ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Obsidian mirror reflection mask beneath active flacon */
+.flacon-reflection {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0.08) 38%,
+    rgba(0, 0, 0, 0) 68%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0.08) 38%,
+    rgba(0, 0, 0, 0) 68%
+  );
+}
+
+/* Gentle breathing float on active foreground flacon */
+@keyframes flaconFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.flacon-float-active {
+  animation: flaconFloat 5.5s ease-in-out infinite;
+}
+
+/* 5-second automatic slide progress sweep (GPU-only scaleX) */
+@keyframes autoSlideSweep {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.autoslide-bar {
+  transform-origin: left center;
+  animation: autoSlideSweep 5000ms linear forwards;
+}
+.autoslide-paused {
+  animation-play-state: paused;
+}
+
+/* Radial edge feather so macro botanical & flacon cutouts melt invisibly into obsidian */
+.botanical-feather {
+  -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 36%, rgba(0, 0, 0, 0) 70%);
+  mask-image: radial-gradient(circle, rgba(0, 0, 0, 1) 36%, rgba(0, 0, 0, 0) 70%);
+}
+
+.flacon-feather {
+  -webkit-mask-image: radial-gradient(ellipse 68% 78% at 50% 50%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 92%);
+  mask-image: radial-gradient(ellipse 68% 78% at 50% 50%, rgba(0, 0, 0, 1) 52%, rgba(0, 0, 0, 0) 92%);
+}
+
+/* Curved arc bottle positions
+   - Mobile (< 1024px): symmetric centered 3-bottle carousel (prev left, active center, next right)
+   - Desktop (>= 1024px): 4-slot receding upward-left curved arc */
+.bottle-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center center;
+  transition:
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 560ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Mobile & Tablet Symmetric Touch Carousel with optical depth-of-field */
+.bottle-slot[data-slot="0"] {
+  transform: translate(-50%, -52%) scale(1);
+  opacity: 1;
+  z-index: 40;
+  filter: drop-shadow(0 26px 46px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 28px rgba(201, 168, 106, 0.12));
+  pointer-events: auto;
+}
+
+.bottle-slot[data-slot="1"] {
+  transform: translate(32%, -50%) scale(0.6);
+  opacity: 0.44;
+  z-index: 25;
+  filter: brightness(0.72) blur(1.1px) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.bottle-slot[data-slot="2"] {
+  transform: translate(-50%, -58%) scale(0.38);
+  opacity: 0;
+  z-index: 10;
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+.bottle-slot[data-slot="3"] {
+  transform: translate(-132%, -50%) scale(0.6);
+  opacity: 0.44;
+  z-index: 25;
+  filter: brightness(0.72) blur(1.1px) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.6));
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Desktop (>= 1024px): Signature Upward-Left Curved Arc with f/1.4 Optical Bokeh */
+@media (min-width: 1024px) {
+  .bottle-slot {
+    left: 58%;
+    top: 50%;
+    transition:
+      transform 720ms cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 720ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bottle-slot[data-slot="0"] {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+    z-index: 40;
+    filter: drop-shadow(0 30px 56px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 36px rgba(201, 168, 106, 0.14));
+  }
+
+  .bottle-slot[data-slot="1"] {
+    transform: translate(-106%, -65%) scale(0.67);
+    opacity: 0.62;
+    z-index: 30;
+    filter: brightness(0.8) blur(1px) drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65));
+    pointer-events: auto;
+  }
+  .bottle-slot[data-slot="1"]:hover {
+    opacity: 0.88;
+    filter: brightness(0.96) blur(0px);
+  }
+
+  .bottle-slot[data-slot="2"] {
+    transform: translate(-148%, -79%) scale(0.45);
+    opacity: 0.36;
+    z-index: 20;
+    filter: brightness(0.68) blur(2px);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .bottle-slot[data-slot="2"]:hover {
+    opacity: 0.62;
+    filter: brightness(0.88) blur(0.4px);
+  }
+
+  .bottle-slot[data-slot="3"] {
+    transform: translate(-180%, -91%) scale(0.29);
+    opacity: 0.18;
+    z-index: 10;
+    filter: brightness(0.58) blur(3px);
+    pointer-events: auto;
+  }
+  .bottle-slot[data-slot="3"]:hover {
+    opacity: 0.42;
+    filter: brightness(0.82) blur(0.8px);
+  }
+}
+
+/* Vertical masked text roller */
+.roller-track {
+  transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+/* Subtle reduced-motion guard */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
