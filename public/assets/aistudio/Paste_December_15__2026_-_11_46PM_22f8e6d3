@@ -1,0 +1,848 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAISON ZAI — Reserve Collection</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ebd8f4890dff6a5a===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#070709',
+        'matte-obsidian': '#0A0A0D',
+        'charcoal-obsidian': '#0D0C0E',
+        'smoked-amber': '#1C140D',
+        'champagne-gold': '#C9A86A',
+        'warm-ivory': '#F4F1EA',
+        'light-primary': '#5B430E',
+        'light-on-primary': '#FFEFD6',
+        'light-surface': '#F4F1EA',
+        'light-on-surface': '#070709',
+        'light-surface-container': '#EDE1D0',
+        'light-on-surface-variant': '#50453C',
+        'light-outline': '#7F7668',
+        'dark-primary': '#C9A86A',
+        'dark-on-primary': '#261900',
+        'dark-surface': '#070709',
+        'dark-on-surface': '#F4F1EA',
+        'dark-surface-container': '#1C140D',
+        'dark-on-surface-variant': '#D4C4B8',
+        'dark-outline': '#82756B',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '0px',
+        'DEFAULT': '0px',
+        'md': '0px',
+        'lg': '0px',
+        'xl': '0px',
+        'full': '0px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '40px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Cormorant Garamond"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['112px', { lineHeight: '98px', letterSpacing: '-2px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-1px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '3px', fontWeight: '500' }],
+        'body-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['11px', { lineHeight: '16px', letterSpacing: '3px', fontWeight: '500' }],
+        'label-mono': ['10px', { lineHeight: '14px', letterSpacing: '2.8px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '220ms',
+        'roller-slide': '600ms',
+        'aura-shift': '700ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'roller-slide': '0ms',
+        'aura-shift': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'roller-slide': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'aura-shift': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+
+    .pill-shape {
+      border-radius: 9999px;
+    }
+
+    /* Sculpted arch color & organic breath transition */
+    #arch-path {
+      transition: fill 820ms cubic-bezier(0.22, 1, 0.36, 1), transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center bottom;
+    }
+
+    /* Dynamic radial aura behind active bottle */
+    #stage-aura {
+      transition: background 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle drifting champagne-gold dust motes */
+    @keyframes mote-drift {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 0.25;
+      }
+      50% {
+        transform: translate3d(12px, -26px, 0) scale(1.35);
+        opacity: 0.7;
+      }
+    }
+    .gold-mote {
+      animation: mote-drift 7s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    /* Continuous Orbital Flow Carousel + Ambient Floating */
+    @keyframes bottle-float {
+      0%, 100% {
+        transform: translateY(0px) rotate(-1.1deg);
+      }
+      50% {
+        transform: translateY(-14px) rotate(1.1deg);
+      }
+    }
+    .carousel-bottle {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform-origin: center center;
+      will-change: transform, opacity;
+      cursor: pointer;
+    }
+    .carousel-bottle:hover img {
+      filter: drop-shadow(0 28px 52px rgba(201, 168, 106, 0.28));
+    }
+    .carousel-bottle img {
+      transition: filter 320ms ease;
+      animation: bottle-float 4.8s ease-in-out infinite;
+      will-change: transform;
+    }
+    .carousel-bottle[data-index="0"] img { animation-delay: 0s; animation-duration: 4.9s; }
+    .carousel-bottle[data-index="1"] img { animation-delay: -1.1s; animation-duration: 4.4s; }
+    .carousel-bottle[data-index="2"] img { animation-delay: -2.3s; animation-duration: 5.2s; }
+    .carousel-bottle[data-index="3"] img { animation-delay: -0.6s; animation-duration: 4.7s; }
+    .carousel-bottle[data-index="4"] img { animation-delay: -1.9s; animation-duration: 5.0s; }
+    .carousel-bottle[data-index="5"] img { animation-delay: -3.1s; animation-duration: 4.6s; }
+
+    /* Floating hover-tracking pill */
+    #discover-pill-wrap {
+      transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    /* Masked product name + short description + notes transition */
+    .title-mask-inner {
+      transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms ease;
+      will-change: transform, opacity;
+    }
+    .title-mask-out {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+
+    /* Dossier modal entrance */
+    #dossier-modal {
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #dossier-panel {
+      transition: transform 380ms cubic-bezier(0.16, 1, 0.3, 1), opacity 320ms ease;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-warm-ivory antialiased selection:bg-champagne-gold selection:text-obsidian">
+
+  <!-- Full-Viewport 100vh Black & Gold Editorial Stage (NO HEADER) -->
+  <main class="relative min-h-[1024px] w-full bg-obsidian overflow-hidden flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 0A. Subtle Film-Grain Texture Overlay -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 z-0 opacity-[0.035]" style="background-image: url(&#39;data:image/svg+xml;utf8,&lt;svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22160%22 height=%22160%22&gt;&lt;filter id=%22n%22&gt;&lt;feTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/&gt;&lt;/filter&gt;&lt;rect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/&gt;&lt;/svg&gt;&#39;);"></div>
+
+    <!-- 0B. Dynamic Radial Spotlight Aura Behind Center Flacon -->
+    <div id="stage-aura" aria-hidden="true" class="pointer-events-none select-none absolute inset-0 z-0" style="background: radial-gradient(circle at 50% 50%, rgba(201, 168, 106, 0.14) 0%, rgba(74, 37, 17, 0.18) 32%, rgba(7, 7, 9, 0) 64%);"></div>
+
+    <!-- 0C. Ambient Drifting Gold Dust Motes -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 z-20">
+      <span class="gold-mote absolute left-[24%] top-[38%] w-1 h-1 pill-shape bg-champagne-gold/60" style="animation-delay: 0s;"></span>
+      <span class="gold-mote absolute left-[38%] top-[58%] w-1.5 h-1.5 pill-shape bg-champagne-gold/40" style="animation-delay: -2.2s; animation-duration: 8.5s;"></span>
+      <span class="gold-mote absolute left-[62%] top-[34%] w-1 h-1 pill-shape bg-champagne-gold/55" style="animation-delay: -1.4s; animation-duration: 6.8s;"></span>
+      <span class="gold-mote absolute left-[74%] top-[54%] w-1 h-1 pill-shape bg-champagne-gold/45" style="animation-delay: -3.8s; animation-duration: 9s;"></span>
+      <span class="gold-mote absolute left-[51%] top-[28%] w-1 h-1 pill-shape bg-champagne-gold/50" style="animation-delay: -4.5s; animation-duration: 7.6s;"></span>
+    </div>
+
+    <!-- 0D. Architectural Corner Registration Marks (Not a Header) -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute top-6 left-8 z-30 flex items-center gap-3">
+      <span class="w-4 h-px bg-champagne-gold/50"></span>
+      <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/75">
+        MAISON ZAI · RESERVE ARCHIVE
+      </span>
+    </div>
+    <div aria-hidden="true" class="pointer-events-none select-none absolute top-6 right-8 z-30 flex items-center gap-3">
+      <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/75">
+        GRASSE · EXTRAIT 32%
+      </span>
+      <span class="w-4 h-px bg-champagne-gold/50"></span>
+    </div>
+
+    <!-- 1. Product Name, Short Description & Live Olfactory Strip (Centered Upper Focal Area) -->
+    <section aria-label="Active Fragrance Details" class="relative z-40 w-full px-page-margin pt-10 flex flex-col items-center text-center">
+      <div class="overflow-hidden mb-1.5">
+        <span id="scent-eyebrow" data-design-text-token="label-mono" class="title-mask-inner block font-label text-label-mono uppercase text-champagne-gold">02 / 06 · EAU DE PARFUM</span>
+      </div>
+
+      <div class="overflow-hidden mb-1.5">
+        <h1 id="scent-name" data-design-text-token="display-lg" class="title-mask-inner font-display text-display-lg-mobile md:text-display-lg text-warm-ivory uppercase">SAFFRON OUD</h1>
+      </div>
+
+      <div class="overflow-hidden max-w-prose mb-4">
+        <p id="scent-desc" data-design-text-token="body-md" class="title-mask-inner font-body text-body-md text-dark-on-surface-variant text-pretty">Toasted Kashmiri saffron threads steeped in smoked bronze agarwood and dark amber.</p>
+      </div>
+
+      <!-- Live Olfactory Triad & Edition Metadata Strip -->
+      <div class="overflow-hidden">
+        <div id="scent-notes-strip" class="title-mask-inner flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-y border-champagne-gold/20 py-2 px-5">
+          <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/85">
+            TOP: <span id="note-top" class="text-champagne-gold">KASHMIRI SAFFRON</span>
+          </span>
+          <span class="w-1 h-1 pill-shape bg-champagne-gold/45" aria-hidden="true"></span>
+          <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/85">
+            HEART: <span id="note-heart" class="text-champagne-gold">SMOKED OUD</span>
+          </span>
+          <span class="w-1 h-1 pill-shape bg-champagne-gold/45" aria-hidden="true"></span>
+          <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/85">
+            BASE: <span id="note-base" class="text-champagne-gold">BRONZE AMBER</span>
+          </span>
+          <span class="w-1 h-1 pill-shape bg-champagne-gold/45" aria-hidden="true"></span>
+          <span id="scent-price-tag" data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory">
+            100 ML · $340
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Sculpted Dynamic-Color Arch + Curved Champagne-Gold Typography -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-x-0 bottom-0 h-[563px] z-10 flex items-end justify-center" data-stitch-vh="h-[563px]===h-[55vh]">
+      <svg class="w-full max-w-[1180px] h-full" viewBox="0 0 1160 520" preserveAspectRatio="xMidYMax slice" fill="none">
+        <!-- Organic Sculpted Wave Shape (shifts color per bottle) -->
+        <path id="arch-path" d="M 40 520 C 70 290, 210 120, 440 130 C 590 136, 650 65, 810 85 C 990 108, 1080 280, 1120 520 Z" fill="#4A2511"></path>
+        <!-- Subtle Champagne-Gold Crest Hairline along Arch -->
+        <path d="M 40 520 C 70 290, 210 120, 440 130 C 590 136, 650 65, 810 85 C 990 108, 1080 280, 1120 520" stroke="#C9A86A" stroke-opacity="0.22" stroke-width="1" fill="none"></path>
+        <defs>
+          <path id="reserve-curve" d="M 115 470 C 185 265, 360 190, 560 225 C 760 260, 920 350, 1035 480"></path>
+        </defs>
+        <text fill="#C9A86A" fill-opacity="0.34" font-family="Cormorant Garamond, serif" font-size="88" font-weight="500" letter-spacing="10">
+          <textPath id="arch-text-path" href="#reserve-curve" startOffset="5%">
+            RESERVE · EXTRAIT
+          </textPath>
+        </text>
+      </svg>
+    </div>
+
+    <!-- 3. Continuous 6-Bottle Orbital Flow Carousel Stage -->
+    <section aria-label="Perfume Collection Carousel" class="relative z-30 flex-1 w-full flex items-center justify-center">
+      <div class="relative w-full h-[460px]">
+        <!-- Bottle 0: Midnight Iris -->
+        <button type="button" class="carousel-bottle focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold" data-index="0" aria-label="Midnight Iris">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCMKObrA_-NEY15VwkJubnjuCIWiwNYG0s4BZi6AB1PNnk8wS0q9u5rhEUopMsfr_HaWGghWQHcvjjypHzqZpUBIgoAL6VyT0600tMRYcEUzrjgsExfWgz8d1f0C88xaT8hMJZvR-PoXAzNn2V_HyzAI5g3H-ypC3GQmcfRhgBTDPre91gK8jU-mJaKloc9E9q-U-g5HtFLrX8vP6AStNdV7dAM0IUXt0p2H5yQYBvkFPgfcOTuCyoE2ZongMB-" alt="Midnight Iris perfume bottle" class="h-[300px] w-auto object-contain select-none" data-stitch-original-src="dd53b6669a368be0===../../images/midnight_oud_bottle.png">
+        </button>
+
+        <!-- Bottle 1: Saffron Oud (Uploaded Bottle) -->
+        <button type="button" class="carousel-bottle focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold" data-index="1" aria-label="Saffron Oud">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7aABmV3nbxy2an1kaqGnkqcwFA5W79zVw_zmzICx1y_GBbQDQ-PSqd-Cg9592zhUn6TCxPDi_nxvukvYobX4QPRyVk8cZ6HjX-J4WbTKNLiP9-ox7xUZ1tKz94g2kvUFQvwEGWPbgBTeDK67lZpa6dCj451ot1oCM3RDc_Lq_-7w-mlyfoHITPLF99AfDRzxGKjSELoA84ihUfmdVSPhzF48Wsa84w3oPh_eoSlHyflIfP4beImPyhMnv2J8" alt="Saffron Oud Eau de Parfum bottle" class="h-[300px] w-auto object-contain select-none" data-stitch-original-src="2822448fa41cfd45===../../images/saffron_oud_bottle.png">
+        </button>
+
+        <!-- Bottle 2: Crimson Damask -->
+        <button type="button" class="carousel-bottle focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold" data-index="2" aria-label="Crimson Damask">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAG7fkIMJiYGdw_egX4TNyRf8vI1ZJiDpgoSnLH4P3-F_iu6M7jyfRewM_u18uEB3cBSdeo2lzzL7WibVivMXL3O4cvD9AKELXK0NZVDDruickpCjdHZm3loLkDYKCpo0OCUPzh_zcenrsZZ-sWCzDmVMgdrNJudOpYNdsX2iI1-wioJNpr4lMQCF6hFCTy12hJDGBTCaf3AOdPiMLLTEaOKCeUIPlsAptOXq89ZB3hlXB1QDmgIU-GnOQY" alt="Crimson Damask perfume bottle" class="h-[300px] w-auto object-contain select-none" data-stitch-original-src="76ff20ef537c9de4===../../uploads/crimson-damask-luxury-perfume-bottle-cd2185.png">
+        </button>
+
+        <!-- Bottle 3: Noir Oud -->
+        <button type="button" class="carousel-bottle focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold" data-index="3" aria-label="Noir Oud">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDCPLMybqCxR8SwMUiA1jHlmQqprMS5o5tJUyHfoT6n70OpKb2Gbm6BLnH1CnCRAzevQIRJ0dUBgl0yU_g7lKM7XlixnwIsOVMZMg36ojkOljmv_TWyc6nwy0oi_tbfwpEHCCnUJ6NEWSeqaEoTDHY9gWkVv4wqgiw1uYdWWerh2tuWsLRUIVwgklIFOyatEBNo1FZfN8JyjMGxApUVpJBT0Fkz-uuezPNDTkmzLeBetbOWz9AaXpuGfr0" alt="Noir Oud perfume bottle" class="h-[300px] w-auto object-contain select-none" data-stitch-original-src="d3d15800e3cbc812===../../images/noir_oud_bottle.png">
+        </button>
+
+        <!-- Bottle 4: Saffron Eclipse -->
+        <button type="button" class="carousel-bottle focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold" data-index="4" aria-label="Saffron Eclipse">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlBSC2MhcEY4p811d4r6ETHzMVmbXhpd-tzDjC5QNkgurPJ9dyFy_8dTvGOvzbq9zwAxO06_ZA_sV73Ej1cm6reMbA9-W_yRsIkfH52UZgUtR97hsPvlBSIXBWxDj-n-O-WylaTeIva4S2FULxQCnssHzJRJxLuN0fDu88CvUuh769ZLQS9RvISvSka5ikzNmLk6wBEr85WzzxPytyOmYkpZ4Fgy_BtO5PfY3KU1rqmUR-MlYGZvPFCwW2" alt="Saffron Eclipse perfume bottle" class="h-[300px] w-auto object-contain select-none" data-stitch-original-src="0f7af20181cb8222===../../uploads/saffron-eclipse-luxury-perfume-bottle-c4cf2a.png">
+        </button>
+
+        <!-- Bottle 5: Smoked Ambergris -->
+        <button type="button" class="carousel-bottle focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne-gold" data-index="5" aria-label="Smoked Ambergris">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAohqkQ4pxz4H21r-b4pNaCU2F_HccyXdVzTkdBEvH_Hd1M_fei6m3yQ5WW9QItONgimOWWiIl27o9qBx5bd950IUp0Lmt0JHC80BWND10DsZC7zmiMy6cybDrvo1wh-vSlpVy5jKWxf90FN3Ee1-Ugj1yQcSVxH5cb__yR0Uqt-8zfgCxg390vn9A_hehKr4BcTq31k3z2o5BLpvm-9b0FSXLgaKzyUFmSGvSClFSFELDMT2XpATUqkELl" alt="Smoked Ambergris perfume bottle" class="h-[300px] w-auto object-contain select-none" data-stitch-original-src="445ae1b0efe58e89===../../uploads/smoked-ambergris-luxury-perfume-bottle-230424.png">
+        </button>
+
+        <!-- Floating Champagne-Gold Pill CTA + Flow Arrows -->
+        <div id="discover-pill-wrap" class="absolute left-1/2 top-[79%] -translate-x-1/2 -translate-y-1/2 z-50 flex items-center gap-3">
+          <button id="prev-scent-btn" type="button" aria-label="Previous fragrance" class="pill-shape w-10 h-10 bg-obsidian border border-champagne-gold/70 text-champagne-gold flex items-center justify-center hover:border-champagne-gold hover:bg-champagne-gold hover:text-obsidian transition-colors duration-state-change">
+            <span class="font-label text-label-mono">←</span>
+          </button>
+
+          <button id="discover-pill-btn" type="button" class="pill-shape bg-champagne-gold text-obsidian px-7 py-2.5 flex items-center gap-3 hover:bg-warm-ivory transition-colors duration-state-change">
+            <span id="active-scent-label" data-design-text-token="label-mono" class="font-label text-label-mono uppercase">EXPLORE SAFFRON OUD</span>
+            <span class="font-label text-label-mono">→</span>
+          </button>
+
+          <button id="next-scent-btn" type="button" aria-label="Next fragrance" class="pill-shape w-10 h-10 bg-obsidian border border-champagne-gold/70 text-champagne-gold flex items-center justify-center hover:border-champagne-gold hover:bg-champagne-gold hover:text-obsidian transition-colors duration-state-change">
+            <span class="font-label text-label-mono">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Bottom Interactive Archive Scrubber + Micro-Caption -->
+    <footer class="relative z-30 w-full pb-5 flex flex-col items-center gap-2.5">
+      <nav aria-label="Fragrance Index Selector" class="flex items-center gap-2">
+        <button type="button" class="scent-dot px-2.5 py-1 border border-transparent text-warm-ivory/65 hover:text-warm-ivory transition-colors duration-state-change" data-dot-index="0">
+          <span data-design-text-token="label-mono" class="font-label text-label-mono">01</span>
+        </button>
+        <button type="button" class="scent-dot px-2.5 py-1 border border-champagne-gold text-champagne-gold bg-obsidian/80 transition-colors duration-state-change" data-dot-index="1">
+          <span data-design-text-token="label-mono" class="font-label text-label-mono">02</span>
+        </button>
+        <button type="button" class="scent-dot px-2.5 py-1 border border-transparent text-warm-ivory/65 hover:text-warm-ivory transition-colors duration-state-change" data-dot-index="2">
+          <span data-design-text-token="label-mono" class="font-label text-label-mono">03</span>
+        </button>
+        <button type="button" class="scent-dot px-2.5 py-1 border border-transparent text-warm-ivory/65 hover:text-warm-ivory transition-colors duration-state-change" data-dot-index="3">
+          <span data-design-text-token="label-mono" class="font-label text-label-mono">04</span>
+        </button>
+        <button type="button" class="scent-dot px-2.5 py-1 border border-transparent text-warm-ivory/65 hover:text-warm-ivory transition-colors duration-state-change" data-dot-index="4">
+          <span data-design-text-token="label-mono" class="font-label text-label-mono">05</span>
+        </button>
+        <button type="button" class="scent-dot px-2.5 py-1 border border-transparent text-warm-ivory/65 hover:text-warm-ivory transition-colors duration-state-change" data-dot-index="5">
+          <span data-design-text-token="label-mono" class="font-label text-label-mono">06</span>
+        </button>
+      </nav>
+      <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/90">
+        CLICK ANY FLACON OR INDEX TO FLOW ARCHIVE · ← → KEYS
+      </span>
+    </footer>
+
+  </main>
+
+  <!-- 5. Interactive Olfactory Dossier Modal (Opened via EXPLORE Pill) -->
+  <div id="dossier-modal" role="dialog" aria-modal="true" aria-labelledby="dossier-title" hidden class="fixed inset-0 z-50 bg-obsidian/85 backdrop-blur-sm flex items-center justify-center p-6 opacity-0">
+    <div id="dossier-panel" class="relative w-full max-w-3xl bg-obsidian border border-champagne-gold/35 p-8 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center translate-y-4 opacity-0">
+      <button id="dossier-close-btn" type="button" aria-label="Close scent dossier" class="absolute top-5 right-5 w-9 h-9 border border-champagne-gold/40 text-champagne-gold flex items-center justify-center hover:bg-champagne-gold hover:text-obsidian transition-colors duration-state-change">
+        <span class="font-label text-label-mono">×</span>
+      </button>
+
+      <!-- Left: Bottle Preview -->
+      <div class="md:col-span-5 flex flex-col items-center justify-center bg-obsidian border border-champagne-gold/15 py-8 px-4">
+        <img id="dossier-img" src="https://lh3.googleusercontent.com/aida/ALJJyrA7aABmV3nbxy2an1kaqGnkqcwFA5W79zVw_zmzICx1y_GBbQDQ-PSqd-Cg9592zhUn6TCxPDi_nxvukvYobX4QPRyVk8cZ6HjX-J4WbTKNLiP9-ox7xUZ1tKz94g2kvUFQvwEGWPbgBTeDK67lZpa6dCj451ot1oCM3RDc_Lq_-7w-mlyfoHITPLF99AfDRzxGKjSELoA84ihUfmdVSPhzF48Wsa84w3oPh_eoSlHyflIfP4beImPyhMnv2J8" alt="Active fragrance bottle" class="h-[240px] w-auto object-contain" data-stitch-original-src="2822448fa41cfd45===../../images/saffron_oud_bottle.png">
+      </div>
+
+      <!-- Right: Olfactory Pyramid + Size + Add to Private Bag -->
+      <div class="md:col-span-7 flex flex-col gap-5">
+        <div>
+          <span id="dossier-eyebrow" data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-champagne-gold block mb-1">
+            02 / 06 · EAU DE PARFUM
+          </span>
+          <h2 id="dossier-title" data-design-text-token="headline-md" class="font-display text-headline-md text-warm-ivory uppercase">
+            SAFFRON OUD
+          </h2>
+          <p id="dossier-desc" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant mt-2">
+            Toasted Kashmiri saffron threads steeped in smoked bronze agarwood and dark amber.
+          </p>
+        </div>
+
+        <!-- Olfactory Pyramid Rows -->
+        <div class="border-t border-champagne-gold/20 divide-y divide-champagne-gold/15">
+          <div class="py-2.5 flex items-center justify-between gap-4">
+            <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-champagne-gold">01 / TOP</span>
+            <span id="dossier-top" class="font-body text-body-md text-warm-ivory text-right">Kashmiri Saffron, Pink Pepper</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between gap-4">
+            <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-champagne-gold">02 / HEART</span>
+            <span id="dossier-heart" class="font-body text-body-md text-warm-ivory text-right">Smoked Oud, Black Rose</span>
+          </div>
+          <div class="py-2.5 flex items-center justify-between gap-4">
+            <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-champagne-gold">03 / BASE</span>
+            <span id="dossier-base" class="font-body text-body-md text-warm-ivory text-right">Bronze Amber, Labdanum</span>
+          </div>
+        </div>
+
+        <!-- Sillage & Longevity Meters -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <div class="flex justify-between mb-1">
+              <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/80">LONGEVITY</span>
+              <span id="dossier-longevity-txt" data-design-text-token="label-mono" class="font-label text-label-mono text-champagne-gold">14 HRS</span>
+            </div>
+            <div class="h-px w-full bg-champagne-gold/20 relative">
+              <div id="dossier-longevity-bar" class="h-px bg-champagne-gold" style="width: 90%;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-1">
+              <span data-design-text-token="label-mono" class="font-label text-label-mono uppercase text-warm-ivory/80">SILLAGE</span>
+              <span id="dossier-sillage-txt" data-design-text-token="label-mono" class="font-label text-label-mono text-champagne-gold">INTENSE</span>
+            </div>
+            <div class="h-px w-full bg-champagne-gold/20 relative">
+              <div id="dossier-sillage-bar" class="h-px bg-champagne-gold" style="width: 85%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Volume Selector + Private Bag CTA -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div class="flex items-center gap-2">
+            <button type="button" data-size="50" class="size-btn px-3.5 py-2 border border-champagne-gold/35 text-warm-ivory/80 hover:border-champagne-gold transition-colors">
+              <span data-design-text-token="label-mono" class="font-label text-label-mono">50 ML</span>
+            </button>
+            <button type="button" data-size="100" class="size-btn px-3.5 py-2 border border-champagne-gold text-champagne-gold bg-champagne-gold/10 transition-colors">
+              <span data-design-text-token="label-mono" class="font-label text-label-mono">100 ML</span>
+            </button>
+          </div>
+
+          <button id="dossier-add-btn" type="button" class="pill-shape bg-champagne-gold text-obsidian px-6 py-2.5 hover:bg-warm-ivory transition-colors duration-state-change">
+            <span id="dossier-add-label" data-design-text-token="label-mono" class="font-label text-label-mono uppercase">ADD TO PRIVATE BAG — $340</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="dd53b6669a368be0===../../images/midnight_oud_bottle.png|||2822448fa41cfd45===../../images/saffron_oud_bottle.png|||76ff20ef537c9de4===../../uploads/crimson-damask-luxury-perfume-bottle-cd2185.png|||d3d15800e3cbc812===../../images/noir_oud_bottle.png|||0f7af20181cb8222===../../uploads/saffron-eclipse-luxury-perfume-bottle-c4cf2a.png|||445ae1b0efe58e89===../../uploads/smoked-ambergris-luxury-perfume-bottle-230424.png">
+    (function () {
+      var scents = [
+        {
+          index: '01 / 06 · EXTRAIT DE PARFUM',
+          name: 'MIDNIGHT IRIS',
+          desc: 'Midnight iris butter steeped in smoked agarwood and charred birch resin.',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrCMKObrA_-NEY15VwkJubnjuCIWiwNYG0s4BZi6AB1PNnk8wS0q9u5rhEUopMsfr_HaWGghWQHcvjjypHzqZpUBIgoAL6VyT0600tMRYcEUzrjgsExfWgz8d1f0C88xaT8hMJZvR-PoXAzNn2V_HyzAI5g3H-ypC3GQmcfRhgBTDPre91gK8jU-mJaKloc9E9q-U-g5HtFLrX8vP6AStNdV7dAM0IUXt0p2H5yQYBvkFPgfcOTuCyoE2ZongMB-',
+          top: 'Florentine Iris, Bergamot',
+          heart: 'Smoked Agarwood, Violet Leaf',
+          base: 'Charred Birch, Vetiver',
+          topShort: 'FLORENTINE IRIS',
+          heartShort: 'AGARWOOD',
+          baseShort: 'CHARRED BIRCH',
+          price50: '$240',
+          price100: '$360',
+          longevity: '12 HRS',
+          longevityPct: '84%',
+          sillage: 'VELVET',
+          sillagePct: '78%',
+          archColor: '#0F1F38',
+          auraColor: 'rgba(15, 31, 56, 0.34)',
+          curveOffset: '2%'
+        },
+        {
+          index: '02 / 06 · EAU DE PARFUM',
+          name: 'SAFFRON OUD',
+          desc: 'Toasted Kashmiri saffron threads steeped in smoked bronze agarwood and dark amber.',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrA7aABmV3nbxy2an1kaqGnkqcwFA5W79zVw_zmzICx1y_GBbQDQ-PSqd-Cg9592zhUn6TCxPDi_nxvukvYobX4QPRyVk8cZ6HjX-J4WbTKNLiP9-ox7xUZ1tKz94g2kvUFQvwEGWPbgBTeDK67lZpa6dCj451ot1oCM3RDc_Lq_-7w-mlyfoHITPLF99AfDRzxGKjSELoA84ihUfmdVSPhzF48Wsa84w3oPh_eoSlHyflIfP4beImPyhMnv2J8',
+          top: 'Kashmiri Saffron, Pink Pepper',
+          heart: 'Smoked Oud, Black Rose',
+          base: 'Bronze Amber, Labdanum',
+          topShort: 'KASHMIRI SAFFRON',
+          heartShort: 'SMOKED OUD',
+          baseShort: 'BRONZE AMBER',
+          price50: '$225',
+          price100: '$340',
+          longevity: '14 HRS',
+          longevityPct: '92%',
+          sillage: 'INTENSE',
+          sillagePct: '88%',
+          archColor: '#4A2511',
+          auraColor: 'rgba(74, 37, 17, 0.36)',
+          curveOffset: '5%'
+        },
+        {
+          index: '03 / 06 · EXTRAIT DE PARFUM',
+          name: 'CRIMSON DAMASK',
+          desc: 'Smoked Damask rose macerated in dark oud resin and warm velvet amber.',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrAG7fkIMJiYGdw_egX4TNyRf8vI1ZJiDpgoSnLH4P3-F_iu6M7jyfRewM_u18uEB3cBSdeo2lzzL7WibVivMXL3O4cvD9AKELXK0NZVDDruickpCjdHZm3loLkDYKCpo0OCUPzh_zcenrsZZ-sWCzDmVMgdrNJudOpYNdsX2iI1-wioJNpr4lMQCF6hFCTy12hJDGBTCaf3AOdPiMLLTEaOKCeUIPlsAptOXq89ZB3hlXB1QDmgIU-GnOQY',
+          top: 'Crimson Saffron, Blood Orange',
+          heart: 'Damask Rose, Frankincense',
+          base: 'Aged Oud, Velvet Amber',
+          topShort: 'CRIMSON SAFFRON',
+          heartShort: 'DAMASK ROSE',
+          baseShort: 'VELVET AMBER',
+          price50: '$250',
+          price100: '$380',
+          longevity: '16 HRS',
+          longevityPct: '96%',
+          sillage: 'OPULENT',
+          sillagePct: '92%',
+          archColor: '#3D0C14',
+          auraColor: 'rgba(61, 12, 20, 0.38)',
+          curveOffset: '8%'
+        },
+        {
+          index: '04 / 06 · EXTRAIT DE PARFUM',
+          name: 'NOIR OUD',
+          desc: 'Aged Cambodian oud layered with black cardamom, labdanum, and smoked cedar.',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDCPLMybqCxR8SwMUiA1jHlmQqprMS5o5tJUyHfoT6n70OpKb2Gbm6BLnH1CnCRAzevQIRJ0dUBgl0yU_g7lKM7XlixnwIsOVMZMg36ojkOljmv_TWyc6nwy0oi_tbfwpEHCCnUJ6NEWSeqaEoTDHY9gWkVv4wqgiw1uYdWWerh2tuWsLRUIVwgklIFOyatEBNo1FZfN8JyjMGxApUVpJBT0Fkz-uuezPNDTkmzLeBetbOWz9AaXpuGfr0',
+          top: 'Black Cardamom, Elemi',
+          heart: 'Cambodian Oud, Guaiac Wood',
+          base: 'Labdanum, Smoked Cedar',
+          topShort: 'BLACK CARDAMOM',
+          heartShort: 'CAMBODIAN OUD',
+          baseShort: 'SMOKED CEDAR',
+          price50: '$260',
+          price100: '$395',
+          longevity: '18 HRS',
+          longevityPct: '98%',
+          sillage: 'PROFOUND',
+          sillagePct: '95%',
+          archColor: '#182B23',
+          auraColor: 'rgba(24, 43, 35, 0.36)',
+          curveOffset: '11%'
+        },
+        {
+          index: '05 / 06 · EXTRAIT DE PARFUM',
+          name: 'SAFFRON ECLIPSE',
+          desc: 'Kashmir saffron threads infused with liquid myrrh and toasted tonka bean.',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrAlBSC2MhcEY4p811d4r6ETHzMVmbXhpd-tzDjC5QNkgurPJ9dyFy_8dTvGOvzbq9zwAxO06_ZA_sV73Ej1cm6reMbA9-W_yRsIkfH52UZgUtR97hsPvlBSIXBWxDj-n-O-WylaTeIva4S2FULxQCnssHzJRJxLuN0fDu88CvUuh769ZLQS9RvISvSka5ikzNmLk6wBEr85WzzxPytyOmYkpZ4Fgy_BtO5PfY3KU1rqmUR-MlYGZvPFCwW2',
+          top: 'Saffron Threads, Bitter Almond',
+          heart: 'Liquid Myrrh, Benzoin',
+          base: 'Toasted Tonka, Dark Vanilla',
+          topShort: 'SAFFRON THREADS',
+          heartShort: 'LIQUID MYRRH',
+          baseShort: 'TOASTED TONKA',
+          price50: '$235',
+          price100: '$355',
+          longevity: '14 HRS',
+          longevityPct: '90%',
+          sillage: 'WARM',
+          sillagePct: '82%',
+          archColor: '#3B200A',
+          auraColor: 'rgba(59, 32, 10, 0.36)',
+          curveOffset: '14%'
+        },
+        {
+          index: '06 / 06 · EXTRAIT DE PARFUM',
+          name: 'SMOKED AMBERGRIS',
+          desc: 'Sea-aged black ambergris veiled in charred Atlas cedar and dry vetiver.',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrAohqkQ4pxz4H21r-b4pNaCU2F_HccyXdVzTkdBEvH_Hd1M_fei6m3yQ5WW9QItONgimOWWiIl27o9qBx5bd950IUp0Lmt0JHC80BWND10DsZC7zmiMy6cybDrvo1wh-vSlpVy5jKWxf90FN3Ee1-Ugj1yQcSVxH5cb__yR0Uqt-8zfgCxg390vn9A_hehKr4BcTq31k3z2o5BLpvm-9b0FSXLgaKzyUFmSGvSClFSFELDMT2XpATUqkELl',
+          top: 'Sea Salt, Juniper Berry',
+          heart: 'Black Ambergris, Cypriol',
+          base: 'Atlas Cedar, Dry Vetiver',
+          topShort: 'SEA SALT',
+          heartShort: 'BLACK AMBERGRIS',
+          baseShort: 'ATLAS CEDAR',
+          price50: '$245',
+          price100: '$370',
+          longevity: '15 HRS',
+          longevityPct: '93%',
+          sillage: 'MAGNETIC',
+          sillagePct: '86%',
+          archColor: '#241F1A',
+          auraColor: 'rgba(36, 31, 26, 0.36)',
+          curveOffset: '17%'
+        }
+      ];
+
+      var total = scents.length;
+      var targetPos = 1; // Start centered on SAFFRON OUD
+      var currentPos = 1;
+      var startPos = 1;
+      var flightStart = 0;
+      var flightDuration = 920;
+      var flightDir = 0;
+      var animFrame = null;
+      var selectedSize = '100';
+
+      var bottles = Array.prototype.slice.call(document.querySelectorAll('.carousel-bottle'));
+      var dots = Array.prototype.slice.call(document.querySelectorAll('.scent-dot'));
+      var archPath = document.getElementById('arch-path');
+      var archTextPath = document.getElementById('arch-text-path');
+      var stageAura = document.getElementById('stage-aura');
+      var eyebrowEl = document.getElementById('scent-eyebrow');
+      var nameEl = document.getElementById('scent-name');
+      var descEl = document.getElementById('scent-desc');
+      var notesStrip = document.getElementById('scent-notes-strip');
+      var noteTop = document.getElementById('note-top');
+      var noteHeart = document.getElementById('note-heart');
+      var noteBase = document.getElementById('note-base');
+      var priceTag = document.getElementById('scent-price-tag');
+      var pillWrap = document.getElementById('discover-pill-wrap');
+      var ctaLabel = document.getElementById('active-scent-label');
+      var maskTimer = null;
+
+      // Modal elements
+      var modal = document.getElementById('dossier-modal');
+      var panel = document.getElementById('dossier-panel');
+      var dossierImg = document.getElementById('dossier-img');
+      var dossierEyebrow = document.getElementById('dossier-eyebrow');
+      var dossierTitle = document.getElementById('dossier-title');
+      var dossierDesc = document.getElementById('dossier-desc');
+      var dossierTop = document.getElementById('dossier-top');
+      var dossierHeart = document.getElementById('dossier-heart');
+      var dossierBase = document.getElementById('dossier-base');
+      var dossierLongevityTxt = document.getElementById('dossier-longevity-txt');
+      var dossierLongevityBar = document.getElementById('dossier-longevity-bar');
+      var dossierSillageTxt = document.getElementById('dossier-sillage-txt');
+      var dossierSillageBar = document.getElementById('dossier-sillage-bar');
+      var dossierAddBtn = document.getElementById('dossier-add-btn');
+      var dossierAddLabel = document.getElementById('dossier-add-label');
+      var sizeBtns = Array.prototype.slice.call(document.querySelectorAll('.size-btn'));
+
+      function getActiveScent() {
+        var activeIdx = ((targetPos % total) + total) % total;
+        return { idx: activeIdx, item: scents[activeIdx] };
+      }
+
+      function wrappedDistance(idx, pos) {
+        var d = ((idx - pos) % total + total) % total;
+        if (d >= total / 2) d -= total;
+        return d;
+      }
+
+      function easeInOutQuart(t) {
+        return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+      }
+
+      function renderPositions(pos, flightArc, dir) {
+        var arc = flightArc || 0;
+        var direction = dir || 0;
+        bottles.forEach(function (btn) {
+          var idx = parseInt(btn.getAttribute('data-index'), 10);
+          var d = wrappedDistance(idx, pos);
+          var absD = Math.abs(d);
+
+          var x = d * 280;
+          var liftY = -arc * (34 + absD * 10);
+          var y = -22 + (d * d) * 18 + liftY;
+          var bankRot = -direction * arc * 8.5;
+          var rot = d * 7.5 + bankRot;
+          var flightScale = 1 + arc * 0.045;
+          var scale = Math.max(0.45, (1.08 - absD * 0.21) * flightScale);
+          var opacity = absD >= 2.65 ? 0 : Math.max(0, Math.min(1, 1.12 - Math.pow(absD / 2.65, 2.1)));
+          var z = Math.round(40 - absD * 10);
+
+          btn.style.transform =
+            'translate(calc(-50% + ' + x.toFixed(1) + 'px), calc(-50% + ' + y.toFixed(1) + 'px)) ' +
+            'rotate(' + rot.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+          btn.style.opacity = opacity.toFixed(3);
+          btn.style.zIndex = String(z);
+          btn.style.pointerEvents = absD < 2.35 ? 'auto' : 'none';
+          btn.style.filter = absD < 0.5
+            ? 'drop-shadow(0 ' + (30 + arc * 16).toFixed(0) + 'px ' + (54 + arc * 18).toFixed(0) + 'px rgba(0, 0, 0, 0.88))'
+            : 'drop-shadow(0 ' + (18 + arc * 12).toFixed(0) + 'px ' + (32 + arc * 14).toFixed(0) + 'px rgba(0, 0, 0, 0.68))';
+        });
+      }
+
+      function tickFlow(now) {
+        var elapsed = now - flightStart;
+        var t = Math.min(1, elapsed / flightDuration);
+        var eased = easeInOutQuart(t);
+        currentPos = startPos + (targetPos - startPos) * eased;
+
+        var flightArc = Math.sin(t * Math.PI);
+        renderPositions(currentPos, flightArc, flightDir);
+
+        if (t < 1) {
+          animFrame = requestAnimationFrame(tickFlow);
+        } else {
+          currentPos = targetPos;
+          renderPositions(currentPos, 0, 0);
+          animFrame = null;
+        }
+      }
+
+      function updateDots(activeIdx) {
+        dots.forEach(function (dot) {
+          var i = parseInt(dot.getAttribute('data-dot-index'), 10);
+          if (i === activeIdx) {
+            dot.className = 'scent-dot px-2.5 py-1 border border-champagne-gold text-champagne-gold bg-obsidian/80 transition-colors duration-state-change';
+          } else {
+            dot.className = 'scent-dot px-2.5 py-1 border border-transparent text-warm-ivory/65 hover:text-warm-ivory transition-colors duration-state-change';
+          }
+        });
+      }
+
+      function flowTo(nextTarget) {
+        if (nextTarget === targetPos) return;
+        startPos = currentPos;
+        targetPos = nextTarget;
+        flightDir = targetPos > startPos ? 1 : -1;
+        flightStart = performance.now();
+
+        if (!animFrame) {
+          animFrame = requestAnimationFrame(tickFlow);
+        }
+
+        var active = getActiveScent();
+        var item = active.item;
+        updateDots(active.idx);
+
+        // Shift arch color, stage aura, + subtle organic scale breath
+        archPath.setAttribute('fill', item.archColor);
+        stageAura.style.background =
+          'radial-gradient(circle at 50% 50%, rgba(201, 168, 106, 0.14) 0%, ' + item.auraColor + ' 32%, rgba(7, 7, 9, 0) 64%)';
+        archPath.style.transform = 'scaleY(1.04)';
+        setTimeout(function () {
+          archPath.style.transform = 'scaleY(1)';
+        }, 360);
+        archTextPath.setAttribute('startOffset', item.curveOffset);
+
+        // Masked slide-up text transition
+        if (maskTimer) clearTimeout(maskTimer);
+        eyebrowEl.classList.add('title-mask-out');
+        nameEl.classList.add('title-mask-out');
+        descEl.classList.add('title-mask-out');
+        notesStrip.classList.add('title-mask-out');
+
+        maskTimer = setTimeout(function () {
+          eyebrowEl.textContent = item.index;
+          nameEl.textContent = item.name;
+          descEl.textContent = item.desc;
+          noteTop.textContent = item.topShort;
+          noteHeart.textContent = item.heartShort;
+          noteBase.textContent = item.baseShort;
+          priceTag.textContent = '100 ML · ' + item.price100;
+          ctaLabel.textContent = 'EXPLORE ' + item.name;
+
+          eyebrowEl.classList.remove('title-mask-out');
+          nameEl.classList.remove('title-mask-out');
+          descEl.classList.remove('title-mask-out');
+          notesStrip.classList.remove('title-mask-out');
+        }, 200);
+      }
+
+      function updateModalPrice() {
+        var item = getActiveScent().item;
+        var price = selectedSize === '50' ? item.price50 : item.price100;
+        dossierAddLabel.textContent = 'ADD TO PRIVATE BAG — ' + price;
+      }
+
+      function openDossier() {
+        var item = getActiveScent().item;
+        dossierImg.src = item.img;
+        dossierImg.alt = item.name + ' perfume bottle';
+        dossierEyebrow.textContent = item.index;
+        dossierTitle.textContent = item.name;
+        dossierDesc.textContent = item.desc;
+        dossierTop.textContent = item.top;
+        dossierHeart.textContent = item.heart;
+        dossierBase.textContent = item.base;
+        dossierLongevityTxt.textContent = item.longevity;
+        dossierLongevityBar.style.width = item.longevityPct;
+        dossierSillageTxt.textContent = item.sillage;
+        dossierSillageBar.style.width = item.sillagePct;
+        updateModalPrice();
+
+        modal.removeAttribute('hidden');
+        requestAnimationFrame(function () {
+          modal.classList.remove('opacity-0');
+          panel.classList.remove('translate-y-4', 'opacity-0');
+        });
+      }
+
+      function closeDossier() {
+        modal.classList.add('opacity-0');
+        panel.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(function () {
+          modal.setAttribute('hidden', '');
+        }, 320);
+      }
+
+      // Initial render without jump
+      renderPositions(currentPos, 0, 0);
+
+      bottles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-index'), 10);
+          var d = wrappedDistance(idx, targetPos);
+          if (Math.abs(d) > 0.01) {
+            flowTo(targetPos + Math.round(d));
+          } else {
+            openDossier();
+          }
+        });
+
+        btn.addEventListener('mouseenter', function () {
+          var idx = parseInt(btn.getAttribute('data-index'), 10);
+          var d = wrappedDistance(idx, targetPos);
+          var shiftX = Math.max(-220, Math.min(220, d * 95));
+          pillWrap.style.transform = 'translate(calc(-50% + ' + shiftX + 'px), -50%)';
+        });
+      });
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var idx = parseInt(dot.getAttribute('data-dot-index'), 10);
+          var d = wrappedDistance(idx, targetPos);
+          if (Math.abs(d) > 0.01) {
+            flowTo(targetPos + Math.round(d));
+          }
+        });
+      });
+
+      document.querySelector('section[aria-label="Perfume Collection Carousel"]').addEventListener('mouseleave', function () {
+        pillWrap.style.transform = 'translate(-50%, -50%)';
+      });
+
+      document.getElementById('prev-scent-btn').addEventListener('click', function () {
+        flowTo(targetPos - 1);
+      });
+
+      document.getElementById('next-scent-btn').addEventListener('click', function () {
+        flowTo(targetPos + 1);
+      });
+
+      document.getElementById('discover-pill-btn').addEventListener('click', openDossier);
+      document.getElementById('dossier-close-btn').addEventListener('click', closeDossier);
+      modal.addEventListener('click', function (e) {
+        if (e.target === modal) closeDossier();
+      });
+
+      sizeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedSize = btn.getAttribute('data-size');
+          sizeBtns.forEach(function (b) {
+            if (b.getAttribute('data-size') === selectedSize) {
+              b.className = 'size-btn px-3.5 py-2 border border-champagne-gold text-champagne-gold bg-champagne-gold/10 transition-colors';
+            } else {
+              b.className = 'size-btn px-3.5 py-2 border border-champagne-gold/35 text-warm-ivory/80 hover:border-champagne-gold transition-colors';
+            }
+          });
+          updateModalPrice();
+        });
+      });
+
+      dossierAddBtn.addEventListener('click', function () {
+        dossierAddLabel.textContent = 'ADDED TO PRIVATE BAG ✓';
+        setTimeout(updateModalPrice, 1800);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (!modal.hasAttribute('hidden')) {
+          if (e.key === 'Escape') closeDossier();
+          return;
+        }
+        if (e.key === 'ArrowRight') flowTo(targetPos + 1);
+        if (e.key === 'ArrowLeft') flowTo(targetPos - 1);
+      });
+    })();
+  </script>
+
+
+</body></html>

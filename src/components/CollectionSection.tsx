@@ -11,31 +11,27 @@ import {
 import {
   BOTANICAL_IMAGES,
   CATALOG_LIST,
+  formatLkr,
   type FlaconSize,
   type ScentId,
 } from '../data/catalog'
-import { MagneticButton } from './MagneticButton'
-
-interface CollectionSectionProps {
-  onQuickAdd: (scentId: ScentId, size: FlaconSize) => void
-  onConfigureScent: (scentId: ScentId) => void
-}
 
 const AUTO_SLIDE_MS = 5000
 const HEADLINE_SLOT_HEIGHT = 200
-const STORY_SLOT_HEIGHT = 96
 
 const MOBILE_SHORT_NAMES: Record<ScentId, string> = {
   'noir-oud': 'Noir',
   'smoked-amber': 'Amber',
   'saffron-eclipse': 'Saffron',
   'crimson-damask': 'Damask',
+  'azure-oud': 'Azure',
+  'emerald-vetiver': 'Emerald',
+  'ruby-rose': 'Ruby',
+  'amber-gold': 'Gold',
+  'santal-blanc': 'Santal',
 }
 
-export function CollectionSection({
-  onQuickAdd,
-  onConfigureScent,
-}: CollectionSectionProps) {
+export function CollectionSection() {
   const total = CATALOG_LIST.length
   const [activeIndex, setActiveIndex] = useState(0)
   const [selectedSize, setSelectedSize] = useState<FlaconSize>(50)
@@ -48,7 +44,6 @@ export function CollectionSection({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
 
   const activeScent = CATALOG_LIST[activeIndex] ?? CATALOG_LIST[0]
-  const activePrice = activeScent.prices[selectedSize]
 
   // Watchmaker 36 degree ticks for the SVG astrolabe dial
   const degreeTicks = useMemo(
@@ -73,7 +68,7 @@ export function CollectionSection({
       ([entry]) => {
         setIsInView(entry.isIntersecting)
       },
-      { threshold: 0.25 }
+      { threshold: 0.15 }
     )
     obs.observe(el)
 
@@ -92,12 +87,9 @@ export function CollectionSection({
     }
   }, [activeIndex, isInView, selectIndex])
 
-  // Automatic 5-second luxury slide (respects reduced motion & touch pause)
+  // Automatic 5-second luxury slide (pauses during active touch drag)
   useEffect(() => {
-    const prefersReduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-    if (prefersReduced || isPaused) return
+    if (isPaused) return
 
     const timer = window.setTimeout(() => {
       setActiveIndex((prev) => (prev + 1) % total)
@@ -153,7 +145,7 @@ export function CollectionSection({
       style={{ '--aura-color': activeScent.auraHex } as CSSProperties}
       className="velour-aura hairline-t relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-obsidian"
     >
-      {/* 4-Corner Floating Macro Scent Notes with Subtle Multi-Plane Depth Parallax */}
+      {/* Floating Macro Agarwood Fragments with Multi-Plane Depth Parallax */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10 select-none overflow-hidden"
@@ -164,76 +156,64 @@ export function CollectionSection({
           style={{
             transform: `translate3d(${parallax.x * -14}px, ${parallax.y * -10}px, 0) rotate(-12deg)`,
           }}
-          className="absolute top-16 left-2 h-auto w-16 object-contain opacity-35 transition-transform duration-700 ease-out sm:w-24 md:top-20 md:left-10 md:w-32 md:opacity-65"
+          className="absolute top-16 left-2 h-auto w-20 object-contain opacity-45 transition-transform duration-700 ease-out sm:w-28 md:top-20 md:left-10 md:w-40 md:opacity-75"
         />
         <img
-          src={BOTANICAL_IMAGES.saffron}
+          src={BOTANICAL_IMAGES.oud}
           alt=""
           style={{
-            transform: `translate3d(${parallax.x * 16}px, ${parallax.y * -12}px, 0) rotate(6deg)`,
+            transform: `translate3d(${parallax.x * 14}px, ${parallax.y * 12}px, 0) scaleX(-1) rotate(148deg)`,
+            filter: 'sepia(0.28) brightness(0.78)',
           }}
-          className="botanical-feather absolute top-14 right-2 h-20 w-20 object-contain opacity-45 mix-blend-lighten transition-transform duration-700 ease-out sm:h-28 sm:w-28 md:top-16 md:right-10 md:h-44 md:w-44 md:opacity-75"
-        />
-        <img
-          src={BOTANICAL_IMAGES.rose}
-          alt=""
-          style={{
-            transform: `translate3d(${parallax.x * -12}px, ${parallax.y * 14}px, 0)`,
-          }}
-          className="botanical-feather hidden h-32 w-32 object-contain opacity-65 mix-blend-lighten transition-transform duration-700 ease-out md:bottom-28 md:left-10 md:block md:h-36 md:w-36"
-        />
-        <img
-          src={BOTANICAL_IMAGES.amber}
-          alt=""
-          style={{
-            transform: `translate3d(${parallax.x * 14}px, ${parallax.y * 12}px, 0)`,
-          }}
-          className="botanical-feather hidden h-32 w-32 object-contain opacity-75 mix-blend-lighten transition-transform duration-700 ease-out md:right-10 md:bottom-28 md:block md:h-40 md:w-40"
+          className="hidden h-auto w-36 object-contain opacity-50 transition-transform duration-700 ease-out md:right-10 md:bottom-24 md:block md:w-44"
         />
       </div>
 
-      {/* Top Screenplay Bar + Haute Parfumerie Telemetry Specs */}
-      <div className="hairline-b relative z-30 w-full px-5 py-4 md:px-14 md:py-5">
+      {/* Minimal Section Header */}
+      <div className="relative z-30 w-full px-5 pt-6 md:px-14 md:pt-8">
         <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="micro-label !text-champagne-gold">
-              02 · THE COLLECTION
-              <span className="hidden sm:inline">
-                {' '}
-                — EXT. OBSIDIAN GALLERY — NIGHT
-              </span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-6 md:gap-8">
-            <span className="micro-label hidden md:inline">
-              ORIGIN · {activeScent.origin}
-            </span>
-            <span className="micro-label hidden sm:inline">
-              SILLAGE · {activeScent.sillage}
-            </span>
-            <span className="micro-label !text-warm-ivory/80 tabular-nums">
-              {activeScent.concentration}
-            </span>
-          </div>
+          <span className="micro-label !text-champagne-gold/85">
+            02 · The Collection
+          </span>
+          <span className="micro-label !text-warm-ivory/75 tabular-nums">
+            {activeScent.concentration}
+          </span>
         </div>
       </div>
 
       {/* Center Stage: Sculptural Horological Bottle Stage + Editorial Typography */}
-      <div className="relative z-30 mx-auto grid w-full max-w-[1480px] flex-1 grid-cols-12 items-center px-5 py-3 md:px-14 md:py-6">
+      <div className="relative z-30 mx-auto grid w-full max-w-[1480px] flex-1 grid-cols-12 items-center gap-y-6 px-5 py-6 md:px-14 md:py-8">
         {/* Swipeable Bottle Stage (cols 1-12 on mobile, cols 1-7 on desktop) */}
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative col-span-12 flex h-[285px] touch-pan-y items-center justify-center sm:h-[360px] lg:col-span-7 lg:h-[520px]"
+          onTouchCancel={() => setIsPaused(false)}
+          className="relative col-span-12 flex h-[340px] touch-pan-y items-center justify-center sm:h-[430px] lg:col-span-7 lg:h-[620px]"
         >
+          {/* Ambient Drifting Gold Dust Motes */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <span className="archive-mote absolute top-[18%] left-[34%] h-1 w-1 rounded-full bg-champagne-gold/50" />
+            <span
+              className="archive-mote absolute top-[32%] right-[16%] h-0.5 w-0.5 rounded-full bg-warm-ivory/45"
+              style={{ animationDelay: '2.1s' }}
+            />
+            <span
+              className="archive-mote absolute bottom-[30%] left-[26%] h-0.5 w-0.5 rounded-full bg-champagne-gold/40"
+              style={{ animationDelay: '4.3s' }}
+            />
+            <span
+              className="archive-mote absolute right-[24%] bottom-[22%] h-1 w-1 rounded-full bg-champagne-gold/35"
+              style={{ animationDelay: '6.2s' }}
+            />
+          </div>
+
           {/* Sculptural Horological Gold Astrolabe Halo behind Active Flacon */}
           <div
             aria-hidden="true"
             style={{
               transform: `translate3d(calc(-50% + ${parallax.x * 6}px), calc(-50% + ${parallax.y * 6}px), 0)`,
             }}
-            className="pointer-events-none absolute top-1/2 left-1/2 h-[250px] w-[250px] transition-transform duration-700 ease-out sm:h-[320px] sm:w-[320px] lg:top-[50%] lg:left-[58%] lg:h-[430px] lg:w-[430px]"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-[260px] w-[260px] transition-transform duration-700 ease-out sm:h-[340px] sm:w-[340px] lg:top-[50%] lg:left-[58%] lg:h-[450px] lg:w-[450px]"
           >
             <svg
               viewBox="0 0 400 400"
@@ -245,7 +225,7 @@ export function CollectionSection({
                 cy="200"
                 r="188"
                 fill="none"
-                stroke="rgba(244, 241, 234, 0.08)"
+                stroke="rgba(191, 175, 146, 0.14)"
                 strokeWidth="0.75"
               />
               <line
@@ -253,7 +233,7 @@ export function CollectionSection({
                 y1="200"
                 x2="40"
                 y2="200"
-                stroke="rgba(201, 168, 106, 0.35)"
+                stroke="rgba(212, 174, 98, 0.48)"
                 strokeWidth="0.75"
               />
               <line
@@ -261,7 +241,7 @@ export function CollectionSection({
                 y1="200"
                 x2="400"
                 y2="200"
-                stroke="rgba(201, 168, 106, 0.35)"
+                stroke="rgba(212, 174, 98, 0.48)"
                 strokeWidth="0.75"
               />
               <line
@@ -269,7 +249,15 @@ export function CollectionSection({
                 y1="0"
                 x2="200"
                 y2="34"
-                stroke="rgba(201, 168, 106, 0.35)"
+                stroke="rgba(212, 174, 98, 0.48)"
+                strokeWidth="0.75"
+              />
+              <line
+                x1="200"
+                y1="366"
+                x2="200"
+                y2="400"
+                stroke="rgba(142, 106, 52, 0.42)"
                 strokeWidth="0.75"
               />
 
@@ -286,7 +274,7 @@ export function CollectionSection({
                   cy="200"
                   r="162"
                   fill="none"
-                  stroke="rgba(201, 168, 106, 0.24)"
+                  stroke="rgba(212, 174, 98, 0.32)"
                   strokeWidth="0.75"
                   strokeDasharray="3 7"
                 />
@@ -299,8 +287,8 @@ export function CollectionSection({
                     y2={deg % 90 === 0 ? '26' : '19'}
                     stroke={
                       deg % 90 === 0
-                        ? 'rgba(201, 168, 106, 0.65)'
-                        : 'rgba(244, 241, 234, 0.16)'
+                        ? 'rgba(223, 185, 110, 0.85)'
+                        : 'rgba(245, 238, 219, 0.2)'
                     }
                     strokeWidth="0.75"
                     transform={`rotate(${deg} 200 200)`}
@@ -308,7 +296,7 @@ export function CollectionSection({
                 ))}
               </g>
 
-              {/* Counter-rotating inner champagne-gold arc */}
+              {/* Counter-rotating inner satin-bronze arc */}
               <g
                 style={{
                   transform: `rotate(${-activeIndex * 60}deg)`,
@@ -321,18 +309,18 @@ export function CollectionSection({
                   cy="200"
                   r="128"
                   fill="none"
-                  stroke="rgba(201, 168, 106, 0.18)"
-                  strokeWidth="0.75"
+                  stroke="rgba(142, 106, 52, 0.38)"
+                  strokeWidth="0.85"
                   strokeDasharray="48 24"
                 />
               </g>
             </svg>
           </div>
 
-          {/* Warm Obsidian Plinth Specular Caustic Pool beneath Active Flacon */}
+          {/* Warm Satin-Gold Specular Caustic Pool beneath Active Flacon */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-[84%] left-1/2 h-10 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-champagne-gold/15 blur-xl lg:top-[84%] lg:left-[58%] lg:w-64"
+            className="pointer-events-none absolute top-[84%] left-1/2 h-10 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-r from-[#8E6A34]/20 via-[#DFB96E]/26 to-[#8E6A34]/20 blur-xl lg:top-[84%] lg:left-[58%] lg:w-64"
           />
 
           {/* 4 Clickable / Tap-Ready Perfume Bottle Slots */}
@@ -357,7 +345,14 @@ export function CollectionSection({
                   <img
                     src={fragrance.bottleCutout}
                     alt={`${fragrance.name} luxury perfume bottle`}
-                    className="h-auto w-[142px] select-none object-contain transition-transform duration-500 sm:w-[186px] lg:w-[244px]"
+                    style={
+                      fragrance.imageFilter
+                        ? { filter: fragrance.imageFilter }
+                        : undefined
+                    }
+                    className={`h-auto w-[172px] select-none object-contain transition-transform duration-500 sm:w-[228px] lg:w-[296px] xl:w-[318px] ${
+                      fragrance.featherEdges ? 'flacon-edge-clean' : ''
+                    }`}
                   />
 
                   {/* Polished Obsidian Mirror Reflection on Foreground Bottle */}
@@ -366,7 +361,14 @@ export function CollectionSection({
                       src={fragrance.bottleCutout}
                       alt=""
                       aria-hidden="true"
-                      className="flacon-reflection pointer-events-none -mt-2 h-16 w-[142px] -scale-y-100 select-none object-cover object-bottom opacity-60 blur-[1.2px] sm:h-20 sm:w-[186px] lg:h-24 lg:w-[244px]"
+                      style={
+                        fragrance.imageFilter
+                          ? { filter: fragrance.imageFilter }
+                          : undefined
+                      }
+                      className={`flacon-reflection pointer-events-none -mt-2 h-16 w-[172px] -scale-y-100 select-none object-cover object-bottom opacity-60 blur-[1.2px] sm:h-20 sm:w-[228px] lg:h-24 lg:w-[296px] xl:w-[318px] ${
+                        fragrance.featherEdges ? 'flacon-edge-clean' : ''
+                      }`}
                     />
                   )}
                 </div>
@@ -375,12 +377,12 @@ export function CollectionSection({
           })}
         </div>
 
-        {/* MOBILE & TABLET (< 1024px): 1-Tap Scent Tabs with Live 5s Gold Progress + Unclipped Details */}
+        {/* MOBILE & TABLET (< 1024px): 1-Tap Scent Tabs + Unclipped Editorial Dossier */}
         <div className="col-span-12 flex flex-col gap-4 pt-1 lg:hidden">
           <div
             role="tablist"
             aria-label="Select fragrance"
-            className="grid grid-cols-4 border-y border-warm-ivory/10"
+            className="grid grid-cols-5 border-y border-warm-ivory/10"
           >
             {CATALOG_LIST.map((fragrance, idx) => {
               const isActive = idx === activeIndex
@@ -400,7 +402,7 @@ export function CollectionSection({
                   <span className="font-label text-[9px] tabular-nums tracking-[0.2em] text-champagne-gold/80">
                     0{idx + 1}
                   </span>
-                  <span className="font-label text-[10px] uppercase tracking-[0.16em]">
+                  <span className="font-label text-[9px] uppercase tracking-[0.1em] sm:text-[10px] sm:tracking-[0.16em]">
                     {MOBILE_SHORT_NAMES[fragrance.id]}
                   </span>
                   {/* Live 5-Second Auto-Slide Progress Sweep */}
@@ -408,8 +410,8 @@ export function CollectionSection({
                     <span className="absolute inset-x-0 bottom-0 h-[2px] bg-warm-ivory/10">
                       <span
                         key={`mob-bar-${cycleKey}`}
-                        className={`autoslide-bar block h-full w-full bg-champagne-gold ${
-                          isPaused || !isInView ? 'autoslide-paused' : ''
+                        className={`autoslide-bar block h-full w-full bg-gradient-to-r from-[#F6ECD7] via-[#DFB96E] to-[#8E6A34] ${
+                          isPaused ? 'autoslide-paused' : ''
                         }`}
                       />
                     </span>
@@ -419,50 +421,104 @@ export function CollectionSection({
             })}
           </div>
 
-          {/* Mobile Active Title + Story + Inline Volume Toggle */}
-          <div className="flex flex-col items-center gap-2 px-1 text-center">
-            <h2 className="font-display text-[38px] leading-[0.94] font-normal uppercase tracking-[-0.02em] text-warm-ivory sm:text-[52px]">
+          {/* Mobile Active Title + Story + 3-Note Chord + Inline Volume Toggle */}
+          <div className="flex flex-col items-center gap-3 px-1 text-center">
+            <h2 className="midnight-gold-text font-display text-[34px] leading-[0.94] font-normal uppercase tracking-[-0.02em] sm:text-[52px]">
               {activeScent.rollerLines[0]} {activeScent.rollerLines[1]}
             </h2>
             <p className="max-w-md font-body text-[15px] leading-snug text-on-surface-variant sm:text-[17px]">
               {activeScent.storyLine1} {activeScent.storyLine2}
             </p>
-            <span className="font-label text-[9px] uppercase tracking-[0.22em] text-champagne-gold">
-              {activeScent.notesLine}
-            </span>
 
-            {/* Mobile 50ML / 100ML Quick Size Toggle */}
-            <div className="mt-1 inline-flex items-center border border-warm-ivory/15">
-              {([50, 100] as FlaconSize[]).map((sz) => (
-                <button
-                  key={sz}
-                  type="button"
-                  onClick={() => setSelectedSize(sz)}
-                  className={`min-h-[34px] cursor-pointer px-4 font-label text-[9px] uppercase tracking-[0.22em] transition-colors ${
-                    selectedSize === sz
-                      ? 'bg-warm-ivory/12 text-champagne-gold'
-                      : 'text-warm-ivory/45'
+            {/* Mobile 3-Note Olfactory Chord Grid */}
+            <div className="grid w-full max-w-md grid-cols-3 border-y border-warm-ivory/12 py-2.5">
+              {activeScent.notesLine.split(' • ').map((note, noteIdx) => (
+                <div
+                  key={note}
+                  className={`flex flex-col items-center gap-0.5 px-1.5 sm:px-2 ${
+                    noteIdx < 2 ? 'border-r border-warm-ivory/12' : ''
                   }`}
                 >
-                  {sz}ML · ${activeScent.prices[sz]}
-                </button>
+                  <span className="font-label text-[8px] uppercase tracking-[0.2em] text-champagne-gold/80 sm:tracking-[0.22em]">
+                    {noteIdx === 0 ? 'TOP' : noteIdx === 1 ? 'HEART' : 'BASE'}
+                  </span>
+                  <span className="font-label text-[9px] uppercase tracking-[0.08em] text-warm-ivory/90 sm:tracking-[0.12em]">
+                    {note}
+                  </span>
+                </div>
               ))}
+            </div>
+
+            {/* Mobile 50ML / 100ML Full-Width LKR Volume Toggle + Thumb Prev/Next */}
+            <div className="mt-1 flex w-full max-w-md flex-col gap-2.5">
+              <div
+                className="grid w-full grid-cols-2 divide-x divide-warm-ivory/15 border border-warm-ivory/15"
+                role="group"
+                aria-label="Flacon volume"
+              >
+                {([50, 100] as FlaconSize[]).map((sz) => (
+                  <button
+                    key={sz}
+                    type="button"
+                    aria-pressed={selectedSize === sz}
+                    onClick={() => setSelectedSize(sz)}
+                    className={`min-h-[44px] cursor-pointer px-2 py-2 font-label text-[10px] uppercase tracking-[0.14em] tabular-nums transition-colors ${
+                      selectedSize === sz
+                        ? 'bg-warm-ivory/12 text-champagne-gold'
+                        : 'text-warm-ivory/50'
+                    }`}
+                  >
+                    {sz}ML · {formatLkr(activeScent.prices[sz])}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid w-full grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  aria-label="Previous fragrance"
+                  onClick={() => selectIndex(activeIndex - 1)}
+                  className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 border border-warm-ivory/15 bg-transparent font-label text-[10px] uppercase tracking-[0.2em] text-warm-ivory/85 active:border-champagne-gold active:text-champagne-gold"
+                >
+                  <span
+                    className="material-symbols-outlined text-base"
+                    aria-hidden="true"
+                  >
+                    west
+                  </span>
+                  <span>Prev</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next fragrance"
+                  onClick={() => selectIndex(activeIndex + 1)}
+                  className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 border border-warm-ivory/15 bg-transparent font-label text-[10px] uppercase tracking-[0.2em] text-warm-ivory/85 active:border-champagne-gold active:text-champagne-gold"
+                >
+                  <span>Next</span>
+                  <span
+                    className="material-symbols-outlined text-base"
+                    aria-hidden="true"
+                  >
+                    east
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* DESKTOP (>= 1024px): Right-Aligned Vertical Masked Giant Serif Roller + Direct Fragrance Rail + 5s Timer */}
+        {/* DESKTOP (>= 1024px): Full Right-Aligned Editorial & Olfactory Composition */}
         <div className="hidden flex-col items-end justify-center pr-2 text-right lg:col-span-5 lg:flex">
           {/* Live 5-Second Auto-Slide Progress Rail & Index */}
-          <div className="mb-6 flex items-center gap-4">
-            <span className="font-label text-[9px] uppercase tracking-[0.28em] text-warm-ivory/40">
-              AUTO · 05S
+          <div className="mb-4 flex items-center gap-4">
+            <span className="font-label text-[9px] uppercase tracking-[0.28em] text-warm-ivory/45">
+              {isPaused ? 'HELD' : 'AUTO · 05S'}
             </span>
-            <div className="h-px w-20 overflow-hidden bg-warm-ivory/15">
+            <div className="h-px w-24 overflow-hidden bg-warm-ivory/15">
               <div
                 key={`desk-bar-${cycleKey}`}
-                className={`autoslide-bar h-full w-full bg-champagne-gold ${
-                  isPaused || !isInView ? 'autoslide-paused' : ''
+                className={`autoslide-bar h-full w-full bg-gradient-to-r from-[#F6ECD7] via-[#DFB96E] to-[#8E6A34] ${
+                  isPaused ? 'autoslide-paused' : ''
                 }`}
               />
             </div>
@@ -488,7 +544,7 @@ export function CollectionSection({
                   style={{ height: `${HEADLINE_SLOT_HEIGHT}px` }}
                   className="flex flex-col items-end justify-center"
                 >
-                  <h2 className="font-display text-[88px] leading-[0.88] font-normal uppercase tracking-[-0.02em] text-warm-ivory xl:text-[106px]">
+                  <h2 className="midnight-gold-text font-display text-[84px] leading-[0.88] font-normal uppercase tracking-[-0.02em] xl:text-[102px]">
                     {fragrance.rollerLines[0]}
                     <br />
                     {fragrance.rollerLines[1]}
@@ -498,130 +554,72 @@ export function CollectionSection({
             </div>
           </div>
 
-          {/* Direct 4-Fragrance Selector Rail on Desktop */}
-          <div className="mt-7 flex items-center gap-6">
-            {CATALOG_LIST.map((fragrance, idx) => {
-              const isActive = idx === activeIndex
-              return (
-                <button
-                  key={fragrance.id}
-                  type="button"
-                  onClick={() => selectIndex(idx)}
-                  className={`cursor-pointer border-b pb-1.5 font-label text-[10px] uppercase tracking-[0.24em] transition-colors duration-300 ${
-                    isActive
-                      ? 'border-champagne-gold text-warm-ivory'
-                      : 'border-transparent text-warm-ivory/35 hover:text-warm-ivory/75'
-                  }`}
-                >
-                  0{idx + 1} · {MOBILE_SHORT_NAMES[fragrance.id]}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+          {/* Poetic Fragrance Narrative */}
+          <p className="mt-4 max-w-[440px] font-body text-[15px] leading-[1.65] text-on-surface-variant text-pretty xl:text-[16px]">
+            {activeScent.storyLine1} {activeScent.storyLine2}
+          </p>
 
-      {/* Bottom Bar: Desktop Story Roller + Inline Volume & Luxury Acquisition Controls */}
-      <div className="hairline-t relative z-30 w-full px-5 py-4 md:px-14 md:py-6">
-        <div className="mx-auto grid max-w-[1480px] grid-cols-12 items-end gap-4 md:gap-6">
-          {/* Desktop-Only Bottom-Left Vertical Masked Scent Story & Notes */}
-          <div
-            className="hidden overflow-hidden lg:col-span-6 lg:block"
-            style={{ height: `${STORY_SLOT_HEIGHT}px` }}
-          >
+          {/* 3-Column Hairline Olfactory Chord Strip */}
+          <div className="mt-6 grid w-full max-w-[460px] grid-cols-3 border-y border-warm-ivory/12 py-3.5 text-right">
+            {activeScent.notesLine.split(' • ').map((note, noteIdx) => (
+              <div
+                key={note}
+                className={`flex flex-col items-end gap-1 ${
+                  noteIdx < 2 ? 'border-r border-warm-ivory/12 pr-3' : 'pl-3'
+                } ${noteIdx === 1 ? 'pl-3' : ''}`}
+              >
+                <span className="font-label text-[9px] uppercase tracking-[0.26em] text-champagne-gold/85">
+                  {noteIdx === 0 ? 'TOP' : noteIdx === 1 ? 'HEART' : 'BASE'}
+                </span>
+                <span className="font-body text-[13px] leading-snug text-warm-ivory/90">
+                  {note
+                    .toLowerCase()
+                    .replace(/\b\w/g, (ch) => ch.toUpperCase())}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Price + Interactive 50ML / 100ML Volume Selector + Prev/Next Controls */}
+          <div className="mt-6 flex w-full max-w-[460px] items-center justify-end gap-5">
+            <div className="flex items-baseline gap-2">
+              <span className="font-label text-[9px] uppercase tracking-[0.24em] text-warm-ivory/45">
+                FLACON
+              </span>
+              <span className="font-display text-[26px] leading-none text-warm-ivory tabular-nums xl:text-[30px]">
+                {formatLkr(activeScent.prices[selectedSize])}
+              </span>
+            </div>
+
             <div
-              className="roller-track"
-              style={{
-                transform: `translateY(-${activeIndex * STORY_SLOT_HEIGHT}px)`,
-              }}
+              className="inline-flex items-center border border-warm-ivory/15"
+              role="group"
+              aria-label="Flacon volume"
             >
-              {CATALOG_LIST.map((fragrance) => (
-                <div
-                  key={fragrance.id}
-                  style={{ height: `${STORY_SLOT_HEIGHT}px` }}
-                  className="flex flex-col justify-end gap-2"
-                >
-                  <p className="max-w-prose font-body text-[18px] leading-snug text-on-surface-variant">
-                    {fragrance.storyLine1}
-                    <br />
-                    {fragrance.storyLine2}
-                  </p>
-                  <span className="font-label text-[10px] uppercase tracking-[0.28em] text-champagne-gold">
-                    {fragrance.notesLine}
-                  </span>
+              {([50, 100] as FlaconSize[]).map((sz, i) => (
+                <div key={sz} className="flex items-center">
+                  {i > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-px bg-warm-ivory/15"
+                    />
+                  )}
+                  <button
+                    type="button"
+                    aria-pressed={selectedSize === sz}
+                    onClick={() => setSelectedSize(sz)}
+                    className={`min-h-[38px] cursor-pointer px-3.5 font-label text-[10px] uppercase tracking-[0.22em] transition-colors duration-200 ${
+                      selectedSize === sz
+                        ? 'bg-warm-ivory/12 text-champagne-gold'
+                        : 'text-warm-ivory/50 hover:text-warm-ivory'
+                    }`}
+                  >
+                    {sz} ML
+                  </button>
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Mobile Ergonomic Thumb-Zone Action Bar (< 1024px) */}
-          <div className="col-span-12 flex items-center gap-2.5 lg:hidden">
-            <button
-              type="button"
-              aria-label="Previous fragrance"
-              onClick={() => selectIndex(activeIndex - 1)}
-              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-none border border-warm-ivory/20 bg-transparent text-warm-ivory active:border-champagne-gold active:text-champagne-gold"
-            >
-              <span
-                className="material-symbols-outlined text-lg"
-                aria-hidden="true"
-              >
-                west
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onQuickAdd(activeScent.id, selectedSize)}
-              className="flex h-12 flex-1 cursor-pointer items-center justify-center rounded-none border border-champagne-gold bg-champagne-gold px-4 font-label text-[10px] uppercase tracking-[0.22em] text-obsidian active:opacity-90"
-            >
-              ACQUIRE {selectedSize}ML · ${activePrice}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onConfigureScent(activeScent.id)}
-              className="flex h-12 cursor-pointer items-center justify-center rounded-none border border-warm-ivory/25 bg-transparent px-4 font-label text-[10px] uppercase tracking-[0.2em] text-warm-ivory active:border-champagne-gold active:text-champagne-gold"
-            >
-              ENGRAVE
-            </button>
-
-            <button
-              type="button"
-              aria-label="Next fragrance"
-              onClick={() => selectIndex(activeIndex + 1)}
-              className="flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-none border border-warm-ivory/20 bg-transparent text-warm-ivory active:border-champagne-gold active:text-champagne-gold"
-            >
-              <span
-                className="material-symbols-outlined text-lg"
-                aria-hidden="true"
-              >
-                east
-              </span>
-            </button>
-          </div>
-
-          {/* Desktop Bottom-Right Controls (>= 1024px): Volume Switcher + Prev/Next + Acquire CTA */}
-          <div className="hidden items-center justify-end gap-6 lg:col-span-6 lg:flex">
-            {/* Inline 50ML / 100ML Hairline Switcher */}
-            <div className="inline-flex items-center border border-warm-ivory/15">
-              {([50, 100] as FlaconSize[]).map((sz) => (
-                <button
-                  key={sz}
-                  type="button"
-                  onClick={() => setSelectedSize(sz)}
-                  className={`h-10 cursor-pointer px-3.5 font-label text-[10px] uppercase tracking-[0.22em] transition-colors ${
-                    selectedSize === sz
-                      ? 'bg-warm-ivory/10 text-champagne-gold'
-                      : 'text-warm-ivory/45 hover:text-warm-ivory'
-                  }`}
-                >
-                  {sz}ML
-                </button>
-              ))}
-            </div>
-
-            {/* Sharp Hairline Prev / Next */}
             <div className="flex items-center gap-1.5">
               <button
                 id="prev-scent"
@@ -652,23 +650,6 @@ export function CollectionSection({
                 </span>
               </button>
             </div>
-
-            <MagneticButton
-              type="button"
-              strength={0.14}
-              onClick={() => onQuickAdd(activeScent.id, selectedSize)}
-              className="h-10 cursor-pointer rounded-none border border-champagne-gold bg-champagne-gold px-6 font-label text-[10px] uppercase tracking-[0.26em] tabular-nums text-obsidian transition-colors duration-300 hover:bg-transparent hover:text-champagne-gold"
-            >
-              ACQUIRE · ${activePrice}
-            </MagneticButton>
-
-            <button
-              type="button"
-              onClick={() => onConfigureScent(activeScent.id)}
-              className="studio-link cursor-pointer font-label text-[10px] uppercase tracking-[0.26em] text-warm-ivory/80 transition-colors duration-200 hover:text-champagne-gold"
-            >
-              <span>BESPOKE</span>
-            </button>
           </div>
         </div>
       </div>

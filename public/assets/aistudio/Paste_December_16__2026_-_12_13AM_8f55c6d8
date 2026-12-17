@@ -1,0 +1,786 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MAISON ZAI — Private Archive</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'oxblood-center': '#4A0D16',
+        'dark-crimson': '#350910',
+        'burgundy-obsidian': '#24060B',
+        'charcoal-wine': '#140407',
+        'alabaster-ivory': '#F4F1EA',
+        'rose-champagne': '#C8A99A',
+        'light-surface': '#F4F1EA',
+        'light-on-surface': '#140407',
+        'light-primary': '#4A0D16',
+        'light-on-primary': '#F4F1EA',
+        'light-surface-container': '#EAE4DA',
+        'light-on-surface-variant': '#4A3531',
+        'light-outline': '#7A625C',
+        'dark-surface': '#140407',
+        'dark-on-surface': '#F4F1EA',
+        'dark-surface-container': '#24060B',
+        'dark-on-surface-variant': '#C8A99A',
+        'dark-primary': '#F4F1EA',
+        'dark-on-primary': '#140407',
+        'dark-outline': '#8C6F66',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '1px',
+        'DEFAULT': '1px',
+        'md': '2px',
+        'lg': '2px',
+        'xl': '2px',
+        'full': '0px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '48px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Cormorant Garamond"', 'sans-serif'],
+        'body': ['"Cormorant Garamond"', 'sans-serif'],
+        'label': ['"Spline Sans Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-xl': ['84px', { lineHeight: '77px', letterSpacing: '-1.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '4px', fontWeight: '500' }],
+        'title-md': ['26px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'body-md': ['17px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['11px', { lineHeight: '16px', letterSpacing: '2.5px', fontWeight: '500' }],
+        'label-mono': ['10px', { lineHeight: '14px', letterSpacing: '2.6px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '220ms',
+        'variant-shift': '500ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'variant-shift': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'variant-shift': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ring-1: #4A0D16;
+      --ring-2: #350910;
+      --ring-3: #24060B;
+      --ring-4: #140407;
+      --ivory: #F9F7F2;
+      --champagne: #E6DAD2;
+      --rose-gold: #D6B7A4;
+      --hairline: rgba(249, 247, 242, 0.14);
+    }
+
+    [hidden] { display: none !important; }
+
+    /* Dynamic stepped concentric matte rings */
+    .ring-band {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      border-radius: 9999px;
+      pointer-events: none;
+      transition: background-color 850ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, background-color;
+    }
+    .ring-outer {
+      width: 190vmax;
+      height: 190vmax;
+      background-color: var(--ring-4);
+    }
+    .ring-mid-outer {
+      width: 96vmax;
+      height: 96vmax;
+      background-color: var(--ring-3);
+    }
+    .ring-mid-inner {
+      width: 62vmax;
+      height: 62vmax;
+      background-color: var(--ring-2);
+    }
+    .ring-inner {
+      width: 34vmax;
+      height: 34vmax;
+      background-color: var(--ring-1);
+    }
+
+    /* Seamless left-side dark tonal vignette scrim for WCAG AAA typography clarity */
+    .left-vignette-scrim {
+      background: linear-gradient(90deg, rgba(8, 3, 4, 0.78) 0%, rgba(8, 3, 4, 0.35) 48%, transparent 100%);
+    }
+
+    .hairline-rule {
+      border-color: var(--hairline);
+    }
+
+    .display-hero-title {
+      font-size: clamp(3.2rem, 5.2vw, 5.2rem);
+      line-height: 0.90;
+      letter-spacing: -0.025em;
+      color: #F9F7F2;
+    }
+
+    .micro-label-tracked {
+      font-family: "Spline Sans Mono", monospace;
+      font-size: 10px;
+      line-height: 14px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .hero-bottle-shadow {
+      filter: drop-shadow(0 32px 64px rgba(4, 2, 3, 0.90));
+    }
+
+    /* Architectural diamond active indicator */
+    .diamond-indicator {
+      width: 7px;
+      height: 7px;
+      transform: rotate(45deg);
+      border: 1px solid #D6B7A4;
+      transition: background-color 280ms ease, border-color 280ms ease, transform 280ms ease;
+    }
+    .variant-slot[aria-pressed="true"] .diamond-indicator {
+      background-color: #F9F7F2;
+      border-color: #F9F7F2;
+      transform: rotate(45deg) scale(1.15);
+    }
+
+    /* Tooltip on hover */
+    .slot-tooltip {
+      opacity: 0;
+      transform: translateX(6px);
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .variant-slot:hover .slot-tooltip {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* Floating dust motes */
+    @keyframes moteDrift {
+      0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.18; }
+      50% { transform: translate3d(8px, -18px, 0); opacity: 0.45; }
+    }
+    .mote {
+      animation: moteDrift 9s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mote { animation: none; }
+      .ring-band { transition: none; }
+    }
+  </style>
+</head>
+<body class="bg-[#140407] text-[#F9F7F2] antialiased selection:bg-[#F9F7F2] selection:text-[#140407]">
+
+  <!-- Full-Viewport (100vh, min-height 820px) Self-Contained Showcase Section (NO HEADER) -->
+  <section id="maison-zai-showcase" aria-label="MAISON ZAI Fragrance Showcase" class="relative min-h-[820px] h-[1024px] w-full overflow-hidden flex items-center justify-center" data-stitch-vh="h-[1024px]===h-screen">
+    <!-- 1. Dynamic Concentric Radial Background Rings -->
+    <div id="concentric-stage" aria-hidden="true" class="pointer-events-none select-none absolute inset-0 z-0 overflow-hidden">
+      <div class="ring-band ring-outer"></div>
+      <div class="ring-band ring-mid-outer"></div>
+      <div class="ring-band ring-mid-inner"></div>
+      <div class="ring-band ring-inner"></div>
+    </div>
+
+    <!-- 2. Left-Side Dark Tonal Vignette Scrim -->
+    <div aria-hidden="true" class="pointer-events-none select-none absolute inset-0 z-10 left-vignette-scrim"></div>
+
+    <!-- 3. 3% Matte SVG Film-Grain Overlay -->
+    <svg aria-hidden="true" class="pointer-events-none select-none absolute inset-0 w-full h-full opacity-[0.03] z-10">
+      <filter id="mz-film-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence>
+      </filter>
+      <rect width="100%" height="100%" filter="url(#mz-film-grain)"></rect>
+    </svg>
+
+    <!-- 4. Giant Ultra-Faint Editorial Numeral Watermark Behind Center Flacon (4% opacity) -->
+    <div id="bg-numeral-watermark" aria-hidden="true" class="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 font-display text-[28rem] leading-none text-[#F9F7F2] opacity-[0.04] tabular-nums">03</div>
+
+    <!-- 5. Ultra-Discreet Architectural Corner Micro-Labels (50% opacity, NO HEADER) -->
+    <span class="pointer-events-none select-none absolute top-7 left-8 md:left-12 z-30 micro-label-tracked text-[#F9F7F2]/50">
+      MAISON ZAI — PRIVATE ARCHIVE
+    </span>
+    <span id="corner-index" class="pointer-events-none select-none absolute top-7 right-8 md:right-12 z-30 micro-label-tracked text-[#F9F7F2]/50 tabular-nums">
+      COLLECTION 03 / 04
+    </span>
+    <span class="pointer-events-none select-none hidden md:block absolute bottom-7 left-8 md:left-12 z-30 micro-label-tracked text-[#F9F7F2]/50">
+      GRASSE, FRANCE · EXTRAIT 32%
+    </span>
+    <span class="pointer-events-none select-none hidden md:block absolute bottom-7 right-8 md:right-12 z-30 micro-label-tracked text-[#F9F7F2]/50">
+      ↑ ↓ EXPLORE SCENTS
+    </span>
+
+    <!-- 6. 3-Column Luxury Layout Architecture -->
+    <div class="relative z-20 w-full h-full px-6 md:px-12 grid grid-cols-12 items-center">
+
+      <!-- COLUMN 1: LEFT EDITORIAL & COMMERCE COLUMN (max-w 420px) -->
+      <div class="col-span-12 md:col-span-5 lg:col-span-4 flex flex-col items-start max-w-[420px] z-30">
+        <!-- Micro-eyebrow -->
+        <div class="overflow-hidden mb-3">
+          <div id="mask-eyebrow" class="reveal-line micro-label-tracked text-[#D6B7A4]">
+            EXTRAIT DE PARFUM  ·  BATCH N° 042
+          </div>
+        </div>
+
+        <!-- Oversized Display Title (2 stacked lines) -->
+        <div class="overflow-hidden mb-4">
+          <h1 id="mask-title" class="reveal-line font-display display-hero-title uppercase">
+            CRIMSON<br>DAMASK
+          </h1>
+        </div>
+
+        <!-- Price & Volume Toggle Row -->
+        <div class="overflow-hidden mb-4 w-full">
+          <div id="mask-price-row" class="reveal-line flex items-center gap-6">
+            <span id="product-price" class="font-display text-[28px] leading-none text-[#F9F7F2] tabular-nums">$285.00</span>
+            <div class="flex items-center border hairline-rule rounded-[1px]" role="group" aria-label="Bottle volume">
+              <button type="button" data-vol="50" class="vol-btn px-3 py-1.5 micro-label-tracked text-[#D6B7A4] hover:text-[#F9F7F2] transition-colors" aria-pressed="false">50 ML</button>
+              <span class="w-px h-4 bg-[#F9F7F2]/15"></span>
+              <button type="button" data-vol="100" class="vol-btn px-3 py-1.5 micro-label-tracked bg-[#F9F7F2]/10 text-[#F9F7F2] transition-colors" aria-pressed="true">100 ML</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Crisp 2-line Description -->
+        <div class="overflow-hidden mb-5">
+          <p id="mask-desc" class="reveal-line font-body text-[15px] md:text-[16px] leading-[1.6] text-[#E6DAD2] text-pretty">
+            Smoked Damask rose macerated in dark oud resin, black peppercorn, and warm velvet amber.
+          </p>
+        </div>
+
+        <!-- BRANDING ELEMENT: Olfactory Architecture Strip (3-Column 1px Hairline Grid) -->
+        <div class="w-full border-t border-b hairline-rule py-3.5 mb-5 overflow-hidden">
+          <div id="mask-notes" class="reveal-line grid grid-cols-3 gap-3">
+            <div class="flex flex-col gap-1 pr-2 border-r hairline-rule">
+              <span class="micro-label-tracked text-[#D6B7A4]">TOP</span>
+              <span id="note-top" class="font-body text-[14px] leading-snug text-[#F9F7F2]">Black Pepper</span>
+            </div>
+            <div class="flex flex-col gap-1 px-2 border-r hairline-rule">
+              <span class="micro-label-tracked text-[#D6B7A4]">HEART</span>
+              <span id="note-heart" class="font-body text-[14px] leading-snug text-[#F9F7F2]">Smoked Damask Rose</span>
+            </div>
+            <div class="flex flex-col gap-1 pl-2">
+              <span class="micro-label-tracked text-[#D6B7A4]">BASE</span>
+              <span id="note-base" class="font-body text-[14px] leading-snug text-[#F9F7F2]">Velvet Amber</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- BRANDING ELEMENT: Sillage & Longevity 5-Segment Bar -->
+        <div class="w-full overflow-hidden mb-6">
+          <div id="mask-intensity" class="reveal-line flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="micro-label-tracked text-[#D6B7A4]">INTENSITY</span>
+              <div id="intensity-bars" class="flex items-center gap-1.5" aria-label="Intensity 4 out of 5">
+                <span class="w-5 h-[2px] bg-[#F9F7F2]"></span>
+                <span class="w-5 h-[2px] bg-[#F9F7F2]"></span>
+                <span class="w-5 h-[2px] bg-[#F9F7F2]"></span>
+                <span class="w-5 h-[2px] bg-[#F9F7F2]"></span>
+                <span class="w-5 h-[2px] bg-[#F9F7F2]/20"></span>
+              </div>
+            </div>
+            <span id="longevity-label" class="micro-label-tracked text-[#D6B7A4] tabular-nums">LONGEVITY · 12+ HRS</span>
+          </div>
+        </div>
+
+        <!-- Action Row: Quantity Stepper + ACQUIRE FRAGRANCE CTA -->
+        <div class="flex items-stretch gap-3 w-full">
+          <div class="border border-[#F9F7F2]/35 rounded-[1px] flex items-center justify-between px-3 py-3 min-w-[122px]">
+            <button id="qty-minus" type="button" aria-label="Decrease quantity" class="micro-label-tracked text-[#F9F7F2]/80 hover:text-[#F9F7F2] px-1">−</button>
+            <span id="qty-value" class="micro-label-tracked text-[#F9F7F2] tabular-nums">01</span>
+            <button id="qty-plus" type="button" aria-label="Increase quantity" class="micro-label-tracked text-[#F9F7F2]/80 hover:text-[#F9F7F2] px-1">+</button>
+          </div>
+
+          <button id="acquire-btn" type="button" class="flex-1 rounded-[1px] bg-[#F9F7F2] text-[#140407] px-6 py-3.5 transition-colors duration-200 hover:bg-[#E6DAD2] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F9F7F2]">
+            <span class="micro-label-tracked font-medium">ACQUIRE FRAGRANCE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- COLUMN 2: CENTER HERO STAGE (Dead-Center Bottle + Parallax + Dust Motes) -->
+      <div class="col-span-12 md:col-span-5 lg:col-span-5 relative flex items-center justify-center h-[491px] md:h-[696px] max-h-[620px]" data-stitch-vh="h-[491px]===h-[48vh]|||md:h-[696px]===md:h-[68vh]">
+        <!-- Subtle Drifting Microscopic Dust Motes -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+          <span class="mote absolute top-[22%] left-[28%] w-1 h-1 bg-[#F9F7F2]/30 rounded-full"></span>
+          <span class="mote absolute top-[38%] right-[24%] w-0.5 h-0.5 bg-[#D6B7A4]/40 rounded-full" style="animation-delay: 2.4s;"></span>
+          <span class="mote absolute bottom-[28%] left-[34%] w-0.5 h-0.5 bg-[#F9F7F2]/25 rounded-full" style="animation-delay: 4.8s;"></span>
+          <span class="mote absolute bottom-[22%] right-[30%] w-1 h-1 bg-[#D6B7A4]/25 rounded-full" style="animation-delay: 6.1s;"></span>
+        </div>
+
+        <!-- Parallax Wrapper -->
+        <div id="hero-parallax-wrap" class="relative h-full flex items-center justify-center">
+          <img id="hero-bottle-img" src="https://lh3.googleusercontent.com/aida/ALJJyrD3f9YeTCw_6tmWShoDg6nR94TswtVyZiekgD_ElCA3ZwVlp71mWJSK7Io6lFWYEHDS2FJgnAEZYASNkKmIK7EYvkCSh5KRq5NGeky7o0xSY0ZWh298ORC_qTxh-dThLftWTSh3xXu8KspWxX5DdxpD8TKSUErNETsvYUl1Pl6oN4bYDTGil1AE3BMkkweF42R7XidePr-uYoAM9fqe_NL5MNd4ymwO9AhFFwEbXyCnJThhJ6I5N_94ahoj" alt="Crimson Damask luxury perfume bottle" class="hero-bottle-shadow h-full w-auto object-contain select-none">
+        </div>
+      </div>
+
+      <!-- COLUMN 3: RIGHT CURVED ARC VARIANT SELECTOR (Desktop) / Bottom Rail (Mobile) -->
+      <div class="col-span-12 md:col-span-2 lg:col-span-3 relative flex md:flex-col items-center md:items-end justify-center gap-3 md:gap-4 md:pr-2 z-30">
+        <!-- Faint 1px Architectural Curved Arc Rail (Desktop) -->
+        <svg aria-hidden="true" class="pointer-events-none hidden md:block absolute right-10 top-1/2 -translate-y-1/2 h-[420px] w-[100px] opacity-30" viewBox="0 0 100 420" fill="none">
+          <path d="M 85 15 Q 25 210 85 405" stroke="#D6B7A4" stroke-width="1"></path>
+        </svg>
+
+        <!-- 01: NOCTURNE OUD -->
+        <button type="button" class="variant-slot relative flex items-center gap-3 md:translate-x-[-48px] opacity-65 hover:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F9F7F2]" data-variant="0" data-tilt="-3" aria-label="Select Nocturne Oud" aria-pressed="false">
+          <span class="slot-tooltip hidden lg:block micro-label-tracked text-[#E6DAD2] whitespace-nowrap">NOCTURNE OUD</span>
+          <span class="slot-index micro-label-tracked text-[#D6B7A4] tabular-nums">01</span>
+          <div class="relative p-1.5 border border-transparent md:-rotate-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCMKObrA_-NEY15VwkJubnjuCIWiwNYG0s4BZi6AB1PNnk8wS0q9u5rhEUopMsfr_HaWGghWQHcvjjypHzqZpUBIgoAL6VyT0600tMRYcEUzrjgsExfWgz8d1f0C88xaT8hMJZvR-PoXAzNn2V_HyzAI5g3H-ypC3GQmcfRhgBTDPre91gK8jU-mJaKloc9E9q-U-g5HtFLrX8vP6AStNdV7dAM0IUXt0p2H5yQYBvkFPgfcOTuCyoE2ZongMB-" alt="Nocturne Oud bottle" class="thumb-img h-16 md:h-24 w-auto object-contain select-none">
+          </div>
+          <span class="diamond-indicator hidden md:block"></span>
+        </button>
+
+        <!-- 02: ARGENT FUMÉ -->
+        <button type="button" class="variant-slot relative flex items-center gap-3 md:translate-x-[-14px] opacity-75 hover:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F9F7F2]" data-variant="1" data-tilt="-1" aria-label="Select Argent Fumé" aria-pressed="false">
+          <span class="slot-tooltip hidden lg:block micro-label-tracked text-[#E6DAD2] whitespace-nowrap">ARGENT FUMÉ</span>
+          <span class="slot-index micro-label-tracked text-[#D6B7A4] tabular-nums">02</span>
+          <div class="relative p-1.5 border border-transparent md:-rotate-1">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAohqkQ4pxz4H21r-b4pNaCU2F_HccyXdVzTkdBEvH_Hd1M_fei6m3yQ5WW9QItONgimOWWiIl27o9qBx5bd950IUp0Lmt0JHC80BWND10DsZC7zmiMy6cybDrvo1wh-vSlpVy5jKWxf90FN3Ee1-Ugj1yQcSVxH5cb__yR0Uqt-8zfgCxg390vn9A_hehKr4BcTq31k3z2o5BLpvm-9b0FSXLgaKzyUFmSGvSClFSFELDMT2XpATUqkELl" alt="Argent Fumé bottle" class="thumb-img h-16 md:h-24 w-auto object-contain select-none">
+          </div>
+          <span class="diamond-indicator hidden md:block"></span>
+        </button>
+
+        <!-- 03: CRIMSON DAMASK (Default Active) -->
+        <button type="button" class="variant-slot relative flex items-center gap-3 md:translate-x-[-6px] opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F9F7F2]" data-variant="2" data-tilt="1" aria-label="Select Crimson Damask" aria-pressed="true">
+          <span class="slot-tooltip hidden lg:block micro-label-tracked text-[#F9F7F2] whitespace-nowrap">CRIMSON DAMASK</span>
+          <span class="slot-index micro-label-tracked text-[#F9F7F2] tabular-nums">03</span>
+          <div class="relative p-1.5 border hairline-rule md:rotate-1">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrD3f9YeTCw_6tmWShoDg6nR94TswtVyZiekgD_ElCA3ZwVlp71mWJSK7Io6lFWYEHDS2FJgnAEZYASNkKmIK7EYvkCSh5KRq5NGeky7o0xSY0ZWh298ORC_qTxh-dThLftWTSh3xXu8KspWxX5DdxpD8TKSUErNETsvYUl1Pl6oN4bYDTGil1AE3BMkkweF42R7XidePr-uYoAM9fqe_NL5MNd4ymwO9AhFFwEbXyCnJThhJ6I5N_94ahoj" alt="Crimson Damask bottle" class="thumb-img h-20 md:h-28 w-auto object-contain select-none">
+          </div>
+          <span class="diamond-indicator hidden md:block"></span>
+        </button>
+
+        <!-- 04: AMBER SANTAL -->
+        <button type="button" class="variant-slot relative flex items-center gap-3 md:translate-x-[-48px] opacity-65 hover:opacity-100 focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#F9F7F2]" data-variant="3" data-tilt="3" aria-label="Select Amber Santal" aria-pressed="false">
+          <span class="slot-tooltip hidden lg:block micro-label-tracked text-[#E6DAD2] whitespace-nowrap">AMBER SANTAL</span>
+          <span class="slot-index micro-label-tracked text-[#D6B7A4] tabular-nums">04</span>
+          <div class="relative p-1.5 border border-transparent md:rotate-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJR1RRbCynCoAtF3g7R9a8LLg5vszG129T1zoBrkOtYehQ1hJBCBfhRnXf7ZPBq8kXfBcZ6XHJ3hThXnjzbGduety2-VdZNH3iWJx5lYDvHJhMqK0HuVSaQG1Xhr8-ekJ5V3sBK0Eb7DhvnMa_WErV6BDxE2g1Y4-V10AkAwueJJJ2KyhKsR2p946_2LX5mYhlHDyoGi3u-XynEl3LB104Xjy-OwOjVWiNBc2G8j1u8ZvHdhqzlZX-81pM" alt="Amber Santal bottle" class="thumb-img h-16 md:h-24 w-auto object-contain select-none">
+          </div>
+          <span class="diamond-indicator hidden md:block"></span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- 7. Slide-Out Acquisition Drawer (Sharp 1px Geometry, Hidden by Default) -->
+    <aside id="bag-drawer" hidden aria-label="Private Archive Acquisition Bag" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#0E0406] border-l hairline-rule z-50 p-8 flex flex-col justify-between">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center justify-between border-b hairline-rule pb-4">
+          <span class="micro-label-tracked text-[#D6B7A4]">PRIVATE ACQUISITION</span>
+          <button id="close-drawer" type="button" aria-label="Close acquisition bag" class="micro-label-tracked text-[#F9F7F2]/70 hover:text-[#F9F7F2]">CLOSE ×</button>
+        </div>
+
+        <div id="drawer-item" class="flex items-center gap-5 border-b hairline-rule pb-6">
+          <img id="drawer-img" src="https://lh3.googleusercontent.com/aida/ALJJyrD3f9YeTCw_6tmWShoDg6nR94TswtVyZiekgD_ElCA3ZwVlp71mWJSK7Io6lFWYEHDS2FJgnAEZYASNkKmIK7EYvkCSh5KRq5NGeky7o0xSY0ZWh298ORC_qTxh-dThLftWTSh3xXu8KspWxX5DdxpD8TKSUErNETsvYUl1Pl6oN4bYDTGil1AE3BMkkweF42R7XidePr-uYoAM9fqe_NL5MNd4ymwO9AhFFwEbXyCnJThhJ6I5N_94ahoj" alt class="w-16 h-24 object-contain">
+          <div class="flex flex-col gap-1 flex-1">
+            <span id="drawer-title" class="font-display text-2xl uppercase text-[#F9F7F2]">CRIMSON DAMASK</span>
+            <span id="drawer-meta" class="micro-label-tracked text-[#D6B7A4]">100 ML · QTY 01</span>
+            <span id="drawer-price" class="font-display text-lg text-[#F9F7F2] tabular-nums mt-1">$285.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 border-t hairline-rule pt-6">
+        <div class="flex items-center justify-between">
+          <span class="micro-label-tracked text-[#D6B7A4]">SUBTOTAL</span>
+          <span id="drawer-subtotal" class="font-display text-2xl text-[#F9F7F2] tabular-nums">$285.00</span>
+        </div>
+        <button type="button" class="w-full rounded-[1px] bg-[#F9F7F2] text-[#140407] py-4 micro-label-tracked font-medium hover:bg-[#E6DAD2] transition-colors">
+          PROCEED TO CONCIERGE CHECKOUT
+        </button>
+      </div>
+    </aside>
+  </section>
+
+  <script data-stitch-original-script="dd53b6669a368be0===../../images/midnight_oud_bottle.png|||445ae1b0efe58e89===../../uploads/smoked-ambergris-luxury-perfume-bottle-230424.png|||5024f0b6eaa559ca===../../uploads/crimson-damask-luxury-perfume-bottle-cd2185.png|||caf05142b441caf6===../../uploads/saffron-eclipse-luxury-perfume-bottle-c4cf2a.png">
+    (function () {
+      var products = [
+        {
+          index: '01',
+          batch: 'EXTRAIT DE PARFUM  ·  BATCH N° 018',
+          title: 'NOCTURNE<br>OUD',
+          plainTitle: 'NOCTURNE OUD',
+          price100: 310,
+          price50: 215,
+          desc: 'Midnight agarwood steeped in Persian saffron threads and charred birch resin.',
+          top: 'Saffron',
+          heart: 'Black Oud',
+          base: 'Smoked Birch',
+          intensity: 5,
+          longevity: 'LONGEVITY · 14+ HRS',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrCMKObrA_-NEY15VwkJubnjuCIWiwNYG0s4BZi6AB1PNnk8wS0q9u5rhEUopMsfr_HaWGghWQHcvjjypHzqZpUBIgoAL6VyT0600tMRYcEUzrjgsExfWgz8d1f0C88xaT8hMJZvR-PoXAzNn2V_HyzAI5g3H-ypC3GQmcfRhgBTDPre91gK8jU-mJaKloc9E9q-U-g5HtFLrX8vP6AStNdV7dAM0IUXt0p2H5yQYBvkFPgfcOTuCyoE2ZongMB-',
+          alt: 'Nocturne Oud luxury perfume bottle',
+          rings: ['#132542', '#0C182D', '#08101F', '#040811']
+        },
+        {
+          index: '02',
+          batch: 'EXTRAIT DE PARFUM  ·  BATCH N° 027',
+          title: 'ARGENT<br>FUMÉ',
+          plainTitle: 'ARGENT FUMÉ',
+          price100: 265,
+          price50: 185,
+          desc: 'Crisp Calabrian bergamot cut through cold cathedral incense and liquid silver musk.',
+          top: 'Bergamot',
+          heart: 'Cold Incense',
+          base: 'Silver Musk',
+          intensity: 3,
+          longevity: 'LONGEVITY · 10+ HRS',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrAohqkQ4pxz4H21r-b4pNaCU2F_HccyXdVzTkdBEvH_Hd1M_fei6m3yQ5WW9QItONgimOWWiIl27o9qBx5bd950IUp0Lmt0JHC80BWND10DsZC7zmiMy6cybDrvo1wh-vSlpVy5jKWxf90FN3Ee1-Ugj1yQcSVxH5cb__yR0Uqt-8zfgCxg390vn9A_hehKr4BcTq31k3z2o5BLpvm-9b0FSXLgaKzyUFmSGvSClFSFELDMT2XpATUqkELl',
+          alt: 'Argent Fumé luxury perfume bottle',
+          rings: ['#2E333B', '#20242A', '#15181D', '#0B0D10']
+        },
+        {
+          index: '03',
+          batch: 'EXTRAIT DE PARFUM  ·  BATCH N° 042',
+          title: 'CRIMSON<br>DAMASK',
+          plainTitle: 'CRIMSON DAMASK',
+          price100: 285,
+          price50: 195,
+          desc: 'Smoked Damask rose macerated in dark oud resin, black peppercorn, and warm velvet amber.',
+          top: 'Black Pepper',
+          heart: 'Smoked Damask Rose',
+          base: 'Velvet Amber',
+          intensity: 4,
+          longevity: 'LONGEVITY · 12+ HRS',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrD3f9YeTCw_6tmWShoDg6nR94TswtVyZiekgD_ElCA3ZwVlp71mWJSK7Io6lFWYEHDS2FJgnAEZYASNkKmIK7EYvkCSh5KRq5NGeky7o0xSY0ZWh298ORC_qTxh-dThLftWTSh3xXu8KspWxX5DdxpD8TKSUErNETsvYUl1Pl6oN4bYDTGil1AE3BMkkweF42R7XidePr-uYoAM9fqe_NL5MNd4ymwO9AhFFwEbXyCnJThhJ6I5N_94ahoj',
+          alt: 'Crimson Damask luxury perfume bottle',
+          rings: ['#4A0D16', '#350910', '#24060B', '#140407']
+        },
+        {
+          index: '04',
+          batch: 'EXTRAIT DE PARFUM  ·  BATCH N° 054',
+          title: 'AMBER<br>SANTAL',
+          plainTitle: 'AMBER SANTAL',
+          price100: 295,
+          price50: 205,
+          desc: 'Toasted green cardamom layered over creamy Mysore sandalwood and aged resinous labdanum.',
+          top: 'Cardamom',
+          heart: 'Mysore Sandalwood',
+          base: 'Labdanum',
+          intensity: 4,
+          longevity: 'LONGEVITY · 12+ HRS',
+          img: 'https://lh3.googleusercontent.com/aida/ALJJyrDJR1RRbCynCoAtF3g7R9a8LLg5vszG129T1zoBrkOtYehQ1hJBCBfhRnXf7ZPBq8kXfBcZ6XHJ3hThXnjzbGduety2-VdZNH3iWJx5lYDvHJhMqK0HuVSaQG1Xhr8-ekJ5V3sBK0Eb7DhvnMa_WErV6BDxE2g1Y4-V10AkAwueJJJ2KyhKsR2p946_2LX5mYhlHDyoGi3u-XynEl3LB104Xjy-OwOjVWiNBc2G8j1u8ZvHdhqzlZX-81pM',
+          alt: 'Amber Santal luxury perfume bottle',
+          rings: ['#4A2811', '#341C0B', '#221207', '#120903']
+        }
+      ];
+
+      var activeIdx = 2;
+      var activeVolume = 100;
+      var qty = 1;
+      var isAnimating = false;
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      var root = document.documentElement;
+      var heroImg = document.getElementById('hero-bottle-img');
+      var parallaxWrap = document.getElementById('hero-parallax-wrap');
+      var watermarkEl = document.getElementById('bg-numeral-watermark');
+      var cornerIndexEl = document.getElementById('corner-index');
+      var eyebrowEl = document.getElementById('mask-eyebrow');
+      var titleEl = document.getElementById('mask-title');
+      var priceEl = document.getElementById('product-price');
+      var descEl = document.getElementById('mask-desc');
+      var noteTopEl = document.getElementById('note-top');
+      var noteHeartEl = document.getElementById('note-heart');
+      var noteBaseEl = document.getElementById('note-base');
+      var intensityBarsEl = document.getElementById('intensity-bars');
+      var longevityEl = document.getElementById('longevity-label');
+      var qtyEl = document.getElementById('qty-value');
+
+      var slots = Array.prototype.slice.call(document.querySelectorAll('.variant-slot'));
+      var volBtns = Array.prototype.slice.call(document.querySelectorAll('.vol-btn'));
+      var ringEls = Array.prototype.slice.call(document.querySelectorAll('.ring-band'));
+      var revealLines = Array.prototype.slice.call(document.querySelectorAll('.reveal-line'));
+
+      function formatPrice(val) {
+        return '$' + val.toFixed(2);
+      }
+
+      function renderIntensity(level) {
+        intensityBarsEl.setAttribute('aria-label', 'Intensity ' + level + ' out of 5');
+        var spans = intensityBarsEl.querySelectorAll('span');
+        for (var i = 0; i < spans.length; i++) {
+          spans[i].className = i < level ? 'w-5 h-[2px] bg-[#F9F7F2]' : 'w-5 h-[2px] bg-[#F9F7F2]/20';
+        }
+      }
+
+      function updateProductContent(p) {
+        eyebrowEl.textContent = p.batch;
+        titleEl.innerHTML = p.title;
+        priceEl.textContent = formatPrice(activeVolume === 100 ? p.price100 : p.price50);
+        descEl.textContent = p.desc;
+        noteTopEl.textContent = p.top;
+        noteHeartEl.textContent = p.heart;
+        noteBaseEl.textContent = p.base;
+        renderIntensity(p.intensity);
+        longevityEl.textContent = p.longevity;
+        watermarkEl.textContent = p.index;
+        cornerIndexEl.textContent = 'COLLECTION ' + p.index + ' / 04';
+      }
+
+      function updateSlotStates(nextIdx) {
+        slots.forEach(function (slot, i) {
+          var isActive = i === nextIdx;
+          slot.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          var idxLabel = slot.querySelector('.slot-index');
+          var box = slot.querySelector('div');
+          var img = slot.querySelector('.thumb-img');
+
+          if (isActive) {
+            slot.classList.remove('opacity-65', 'opacity-75');
+            slot.classList.add('opacity-100');
+            idxLabel.classList.remove('text-[#D6B7A4]');
+            idxLabel.classList.add('text-[#F9F7F2]');
+            box.classList.remove('border-transparent');
+            box.classList.add('hairline-rule');
+            img.classList.remove('h-16', 'md:h-24');
+            img.classList.add('h-20', 'md:h-28');
+          } else {
+            slot.classList.remove('opacity-100');
+            slot.classList.add(i === 1 ? 'opacity-75' : 'opacity-65');
+            idxLabel.classList.remove('text-[#F9F7F2]');
+            idxLabel.classList.add('text-[#D6B7A4]');
+            box.classList.remove('hairline-rule');
+            box.classList.add('border-transparent');
+            img.classList.remove('h-20', 'md:h-28');
+            img.classList.add('h-16', 'md:h-24');
+          }
+        });
+      }
+
+      function switchFragrance(nextIdx) {
+        if (isAnimating || nextIdx === activeIdx) return;
+        var prevIdx = activeIdx;
+        var prevProduct = products[prevIdx];
+        var nextProduct = products[nextIdx];
+        if (!nextProduct) return;
+
+        isAnimating = true;
+        activeIdx = nextIdx;
+
+        // 1. Update concentric palette variables
+        root.style.setProperty('--ring-1', nextProduct.rings[0]);
+        root.style.setProperty('--ring-2', nextProduct.rings[1]);
+        root.style.setProperty('--ring-3', nextProduct.rings[2]);
+        root.style.setProperty('--ring-4', nextProduct.rings[3]);
+
+        // Fallback if GSAP failed to load or reduced motion is preferred
+        if (typeof window.gsap === 'undefined' || reducedMotion) {
+          heroImg.src = nextProduct.img;
+          heroImg.alt = nextProduct.alt;
+          updateProductContent(nextProduct);
+          updateSlotStates(nextIdx);
+          isAnimating = false;
+          return;
+        }
+
+        // 2. Capture FLIP spatial rects BEFORE DOM updates
+        var heroRect = heroImg.getBoundingClientRect();
+        var incomingThumb = slots[nextIdx].querySelector('.thumb-img');
+        var outgoingThumb = slots[prevIdx].querySelector('.thumb-img');
+        var inRect = incomingThumb.getBoundingClientRect();
+        var outRect = outgoingThumb.getBoundingClientRect();
+        var inTilt = parseFloat(slots[nextIdx].getAttribute('data-tilt') || '0');
+        var outTilt = parseFloat(slots[prevIdx].getAttribute('data-tilt') || '0');
+
+        // 3. Create flying clones for simultaneous Small->Big and Big->Small FLIP flights
+        var flyIn = document.createElement('img');
+        flyIn.src = nextProduct.img;
+        flyIn.className = 'hero-bottle-shadow fixed pointer-events-none object-contain z-40';
+        flyIn.style.left = inRect.left + 'px';
+        flyIn.style.top = inRect.top + 'px';
+        flyIn.style.width = inRect.width + 'px';
+        flyIn.style.height = inRect.height + 'px';
+        document.body.appendChild(flyIn);
+
+        var flyOut = document.createElement('img');
+        flyOut.src = prevProduct.img;
+        flyOut.className = 'hero-bottle-shadow fixed pointer-events-none object-contain z-30';
+        flyOut.style.left = heroRect.left + 'px';
+        flyOut.style.top = heroRect.top + 'px';
+        flyOut.style.width = heroRect.width + 'px';
+        flyOut.style.height = heroRect.height + 'px';
+        document.body.appendChild(flyOut);
+
+        // Hide real hero & target thumbs during flight
+        heroImg.style.opacity = '0';
+        incomingThumb.style.opacity = '0';
+        outgoingThumb.style.opacity = '0';
+
+        // Update slot active styling
+        updateSlotStates(nextIdx);
+
+        // 4. Staggered Concentric Ring Ripple Wave
+        gsap.fromTo(
+          ringEls.slice().reverse(),
+          { scale: 0.94 },
+          { scale: 1, duration: 0.92, stagger: 0.05, ease: 'power4.out' }
+        );
+
+        // 5. Masked Text Reveal: slide outgoing up, swap, slide incoming up from below
+        gsap.to(revealLines, {
+          yPercent: -100,
+          opacity: 0,
+          duration: 0.28,
+          ease: 'power3.in',
+          onComplete: function () {
+            updateProductContent(nextProduct);
+            gsap.fromTo(
+              revealLines,
+              { yPercent: 100, opacity: 0 },
+              { yPercent: 0, opacity: 1, duration: 0.55, stagger: 0.05, ease: 'power4.out' }
+            );
+          }
+        });
+
+        // 6. Simultaneous FLIP Flights (Small -> Big & Big -> Small)
+        var dxIn = (heroRect.left + heroRect.width / 2) - (inRect.left + inRect.width / 2);
+        var dyIn = (heroRect.top + heroRect.height / 2) - (inRect.top + inRect.height / 2);
+        var scaleIn = heroRect.height / inRect.height;
+
+        var dxOut = (outRect.left + outRect.width / 2) - (heroRect.left + heroRect.width / 2);
+        var dyOut = (outRect.top + outRect.height / 2) - (heroRect.top + heroRect.height / 2);
+        var scaleOut = outRect.height / heroRect.height;
+
+        gsap.fromTo(
+          flyIn,
+          { x: 0, y: 0, scale: 1, rotation: inTilt },
+          { x: dxIn, y: dyIn, scale: scaleIn, rotation: 0, duration: 0.88, ease: 'power4.inOut' }
+        );
+
+        gsap.fromTo(
+          flyOut,
+          { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1 },
+          {
+            x: dxOut,
+            y: dyOut,
+            scale: scaleOut,
+            rotation: outTilt,
+            opacity: 0.65,
+            duration: 0.88,
+            ease: 'power4.inOut',
+            onComplete: function () {
+              heroImg.src = nextProduct.img;
+              heroImg.alt = nextProduct.alt;
+              heroImg.style.opacity = '1';
+              incomingThumb.style.opacity = '';
+              outgoingThumb.style.opacity = '';
+              flyIn.remove();
+              flyOut.remove();
+              isAnimating = false;
+            }
+          }
+        );
+      }
+
+      // Variant slot clicks
+      slots.forEach(function (slot) {
+        slot.addEventListener('click', function () {
+          var idx = parseInt(slot.getAttribute('data-variant'), 10);
+          switchFragrance(idx);
+        });
+      });
+
+      // Keyboard navigation (Up/Down arrows)
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          switchFragrance((activeIdx + 1) % products.length);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          switchFragrance((activeIdx - 1 + products.length) % products.length);
+        }
+      });
+
+      // Volume toggle (50 ML / 100 ML)
+      volBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeVolume = parseInt(btn.getAttribute('data-vol'), 10);
+          volBtns.forEach(function (b) {
+            var match = parseInt(b.getAttribute('data-vol'), 10) === activeVolume;
+            b.setAttribute('aria-pressed', match ? 'true' : 'false');
+            b.className = match
+              ? 'vol-btn px-3 py-1.5 micro-label-tracked bg-[#F9F7F2]/10 text-[#F9F7F2] transition-colors'
+              : 'vol-btn px-3 py-1.5 micro-label-tracked text-[#D6B7A4] hover:text-[#F9F7F2] transition-colors';
+          });
+          var p = products[activeIdx];
+          priceEl.textContent = formatPrice(activeVolume === 100 ? p.price100 : p.price50);
+        });
+      });
+
+      // Quantity stepper
+      document.getElementById('qty-minus').addEventListener('click', function () {
+        if (qty > 1) {
+          qty -= 1;
+          qtyEl.textContent = qty < 10 ? '0' + qty : String(qty);
+        }
+      });
+      document.getElementById('qty-plus').addEventListener('click', function () {
+        if (qty < 10) {
+          qty += 1;
+          qtyEl.textContent = qty < 10 ? '0' + qty : String(qty);
+        }
+      });
+
+      // Slide-out acquisition bag drawer
+      var drawer = document.getElementById('bag-drawer');
+      document.getElementById('acquire-btn').addEventListener('click', function () {
+        var p = products[activeIdx];
+        var unitPrice = activeVolume === 100 ? p.price100 : p.price50;
+        document.getElementById('drawer-img').src = p.img;
+        document.getElementById('drawer-title').textContent = p.plainTitle;
+        document.getElementById('drawer-meta').textContent = activeVolume + ' ML · QTY ' + (qty < 10 ? '0' + qty : qty);
+        document.getElementById('drawer-price').textContent = formatPrice(unitPrice);
+        document.getElementById('drawer-subtotal').textContent = formatPrice(unitPrice * qty);
+        drawer.hidden = false;
+      });
+      document.getElementById('close-drawer').addEventListener('click', function () {
+        drawer.hidden = true;
+      });
+
+      // Subtle damped mouse parallax on center bottle
+      if (!reducedMotion) {
+        var targetX = 0, targetY = 0, currX = 0, currY = 0;
+        document.addEventListener('mousemove', function (e) {
+          targetX = ((e.clientX / window.innerWidth) - 0.5) * 14;
+          targetY = ((e.clientY / window.innerHeight) - 0.5) * 10;
+        });
+        function tickParallax() {
+          currX += (targetX - currX) * 0.06;
+          currY += (targetY - currY) * 0.06;
+          parallaxWrap.style.transform = 'translate3d(' + currX.toFixed(2) + 'px, ' + currY.toFixed(2) + 'px, 0)';
+          requestAnimationFrame(tickParallax);
+        }
+        requestAnimationFrame(tickParallax);
+      }
+    })();
+  </script>
+
+
+</body></html>

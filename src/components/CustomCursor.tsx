@@ -47,7 +47,7 @@ export function CustomCursor() {
       if (target?.closest('a, button, input, [role="tab"]')) {
         gsap.to(ring, {
           scale: 1.75,
-          borderColor: 'rgba(212, 175, 55, 0.85)',
+          borderColor: 'rgba(223, 185, 110, 0.88)',
           duration: 0.3,
           ease: 'power3.out',
         })
@@ -60,7 +60,7 @@ export function CustomCursor() {
       if (target?.closest('a, button, input, [role="tab"]')) {
         gsap.to(ring, {
           scale: 1,
-          borderColor: 'rgba(212, 175, 55, 0.4)',
+          borderColor: 'rgba(212, 174, 98, 0.42)',
           duration: 0.3,
           ease: 'power3.out',
         })

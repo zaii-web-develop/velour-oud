@@ -75,13 +75,10 @@ export function ScrollCinemaCanvas({
   const [manifest, setManifest] = useState<CinemaManifest | null>(null)
   const [stageMode, setStageMode] = useState<'checking' | 'canvas' | 'procedural'>('checking')
   const [scrollProgress, setScrollProgress] = useState(0)
-  const [frameIndex, setFrameIndex] = useState(1)
-  const [totalFrames, setTotalFrames] = useState(96)
 
   // Live scroll-synced telemetry (32% -> 35% Extrait concentration)
   const liveExtractPct = Math.min(35, 32 + Math.round(scrollProgress * 3))
   const activeSceneLabel = '01/05'
-  const activeSlugline = '01 · THE ARRIVAL — EXT. DUBAI DESERT — DUSK'
 
   // 1. Auto-detect /frames/manifest.json; fallback cleanly to procedural Three.js
   useEffect(() => {
@@ -95,10 +92,6 @@ export function ScrollCinemaCanvas({
         if (!mounted) return
         if (data?.desktop?.frameCount && data.desktop.frameCount > 0) {
           setManifest(data)
-          const isMobile = window.innerWidth < 768
-          setTotalFrames(
-            isMobile ? data.mobile.frameCount : data.desktop.frameCount
-          )
           setStageMode('canvas')
         } else {
           setStageMode('procedural')
@@ -271,9 +264,6 @@ export function ScrollCinemaCanvas({
           scrollProgressRef.current = p
           setScrollProgress(p)
 
-          const maxIdx = Math.max(1, imagesRef.current.length || totalFrames)
-          setFrameIndex(Math.min(maxIdx, Math.max(1, Math.round(p * (maxIdx - 1)) + 1)))
-
           if (stageMode === 'canvas' && imagesRef.current.length > 0) {
             renderCanvasFrame(p * (imagesRef.current.length - 1))
           }
@@ -282,7 +272,7 @@ export function ScrollCinemaCanvas({
     }, trackRef)
 
     return () => ctx.revert()
-  }, [stageMode, totalFrames, renderCanvasFrame, onHeroEnter])
+  }, [stageMode, renderCanvasFrame, onHeroEnter])
 
   // 4. GSAP SplitText masked headline reveal on chapter 01 arrival
   useEffect(() => {
@@ -334,7 +324,7 @@ export function ScrollCinemaCanvas({
       {/* Pinned 100svh Cinema Stage */}
       <div
         ref={pinRef}
-        className="relative flex h-[100svh] w-full flex-col justify-between overflow-hidden bg-obsidian px-6 pt-24 pb-10 md:px-14"
+        className="relative flex h-[100svh] w-full flex-col justify-between overflow-hidden bg-obsidian px-5 pt-20 pb-8 safe-bottom md:px-14 md:pt-24 md:pb-10"
       >
         {/* Instant Poster + 60fps Frame-Sequence Canvas OR Procedural Three.js Fallback */}
         <img
@@ -361,46 +351,31 @@ export function ScrollCinemaCanvas({
         {/* Mouse-Reactive Three.js Floating Gold-Dust Overlay */}
         <GoldDustOverlay />
 
-        {/* Seamless Top & Bottom Vignettes blending into #070709 */}
+        {/* Midnight Gold Diagonal Studio Light Bloom & Seamless Vignettes into #090909 */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-36 bg-gradient-to-b from-obsidian/70 to-transparent"
+          className="pointer-events-none absolute inset-0 z-[15] bg-[radial-gradient(ellipse_46%_40%_at_90%_8%,rgba(212,174,98,0.16)_0%,rgba(142,106,52,0.05)_44%,transparent_72%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-72 bg-gradient-to-b from-transparent via-obsidian/75 to-obsidian"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-36 bg-gradient-to-b from-obsidian/80 to-transparent"
         />
-
-        {/* Top Screenplay Slugline & Live Telemetry */}
-        <div className="relative z-30 mx-auto flex w-full max-w-[1480px] items-center justify-between pt-6">
-          <span className="micro-label !text-brushed-gold/85 tabular-nums">
-            {activeSlugline}
-          </span>
-          <div className="hidden items-center gap-6 sm:flex">
-            <span className="micro-label tabular-nums">
-              EXTRACT · {liveExtractPct}%
-            </span>
-            <span className="micro-label tabular-nums">
-              SCENE · {activeSceneLabel}
-            </span>
-            <span className="micro-label tabular-nums">
-              FRAME · {String(frameIndex).padStart(3, '0')}/
-              {String(totalFrames).padStart(3, '0')}
-            </span>
-          </div>
-        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-72 bg-gradient-to-b from-transparent via-obsidian/80 to-obsidian"
+        />
 
         {/* Bottom Editorial Hero Headline */}
-        <div className="relative z-30 mx-auto mt-auto flex w-full max-w-[1480px] flex-col justify-between gap-8 pb-8 md:flex-row md:items-end">
+        <div className="relative z-30 mx-auto mt-auto flex w-full max-w-[1480px] flex-col justify-between gap-5 pb-4 md:flex-row md:items-end md:gap-8 md:pb-8">
           <div className="flex max-w-3xl flex-col gap-4">
             <h1
               ref={headlineRef}
-              className="display-section font-light text-warm-ivory"
+              className="display-section font-light text-warm-ivory drop-shadow-[0_10px_34px_rgba(0,0,0,0.65)]"
             >
               Every scent starts quiet.
             </h1>
-            <p className="micro-label max-w-md !tracking-[0.22em] !text-warm-ivory/65">
-              EXT. DUBAI DESERT — DUSK · EXTRAIT DE PARFUM
+            <p className="micro-label max-w-md !tracking-[0.26em] !text-champagne-gold/80">
+              COLOMBO · SRI LANKA · EXTRAIT DE PARFUM
             </p>
           </div>
 

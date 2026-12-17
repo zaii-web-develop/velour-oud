@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import {
   CATALOG,
   CATALOG_LIST,
@@ -184,12 +185,20 @@ export function ConfiguratorSection({
             </span>
           </div>
 
-          <div className="velocity-media velour-aura relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-obsidian p-10">
+          <div
+            style={{ '--aura-color': scent.auraHex } as CSSProperties}
+            className="velocity-media velour-aura relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-obsidian p-10"
+          >
             <img
               key={scent.id}
               src={scent.image}
               alt={`Configured ${scent.name} flacon preview`}
-              className="h-[82%] w-auto object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.85)] transition-opacity duration-700"
+              style={
+                scent.imageFilter ? { filter: scent.imageFilter } : undefined
+              }
+              className={`h-[82%] w-auto object-contain drop-shadow-[0_24px_48px_rgba(0,0,0,0.85)] transition-opacity duration-700 ${
+                scent.featherEdges ? 'flacon-edge-clean' : ''
+              }`}
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-obsidian via-obsidian/65 to-transparent" />
             <div className="absolute inset-x-8 bottom-8 flex flex-col items-center gap-1.5 border-t border-brushed-gold/40 pt-4 text-center">

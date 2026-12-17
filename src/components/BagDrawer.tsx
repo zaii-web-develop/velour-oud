@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
-import { CATALOG, type BagItem, type FlaconSize } from '../data/catalog'
+import {
+  CATALOG,
+  formatLkr,
+  type BagItem,
+  type FlaconSize,
+} from '../data/catalog'
 
 interface BagDrawerProps {
   open: boolean
@@ -99,7 +104,7 @@ export function BagDrawer({
         className="hairline-l flex h-[100svh] w-full max-w-[460px] flex-col rounded-none bg-obsidian text-warm-ivory"
       >
         {/* Boutique Receipt Header */}
-        <header className="hairline-b flex items-center justify-between px-8 py-7">
+        <header className="hairline-b flex items-center justify-between px-5 py-5 sm:px-8 sm:py-7">
           <div className="flex flex-col gap-1">
             <span className="micro-label">ATELIER SELECTION</span>
             <h2
@@ -117,7 +122,7 @@ export function BagDrawer({
             type="button"
             aria-label="Close bag"
             onClick={onClose}
-            className="studio-link cursor-pointer font-mono text-[10px] uppercase tracking-[0.28em] text-warm-ivory/65 transition-colors hover:text-warm-ivory"
+            className="studio-link min-h-[44px] cursor-pointer items-center font-mono text-[10px] uppercase tracking-[0.28em] text-warm-ivory/65 transition-colors hover:text-warm-ivory sm:min-h-0"
           >
             CLOSE
           </button>
@@ -126,7 +131,7 @@ export function BagDrawer({
         {/* Line Items separated by 1px Hairlines */}
         <div
           id="bag-items-container"
-          className="flex flex-1 flex-col overflow-y-auto px-8"
+          className="flex flex-1 flex-col overflow-y-auto px-5 sm:px-8"
         >
           {items.length === 0 ? (
             <div className="my-auto flex flex-col gap-3 py-16 text-center">
@@ -144,13 +149,20 @@ export function BagDrawer({
               return (
                 <div
                   key={item.uid}
-                  className="bag-line-item hairline-b flex flex-col gap-5 py-7"
+                  className="bag-line-item hairline-b flex flex-col gap-4 py-5 sm:gap-5 sm:py-7"
                 >
-                  <div className="flex gap-5">
+                  <div className="flex gap-4 sm:gap-5">
                     <img
                       src={scent.image}
                       alt={scent.name}
-                      className="h-24 w-20 shrink-0 object-contain py-1"
+                      style={
+                        scent.imageFilter
+                          ? { filter: scent.imageFilter }
+                          : undefined
+                      }
+                      className={`h-24 w-20 shrink-0 object-contain py-1 ${
+                        scent.featherEdges ? 'flacon-edge-clean' : ''
+                      }`}
                     />
                     <div className="flex flex-1 flex-col justify-between">
                       <div className="flex items-start justify-between gap-3">
@@ -162,8 +174,8 @@ export function BagDrawer({
                             {scent.concentration}
                           </span>
                         </div>
-                        <span className="font-mono text-xs tabular-nums tracking-[0.2em] text-warm-ivory">
-                          ${linePrice}
+                        <span className="whitespace-nowrap font-mono text-xs tabular-nums tracking-[0.12em] text-warm-ivory">
+                          {formatLkr(linePrice)}
                         </span>
                       </div>
 
@@ -175,7 +187,7 @@ export function BagDrawer({
                               key={sz}
                               type="button"
                               onClick={() => onChangeSize(item.uid, sz)}
-                              className={`cursor-pointer border-b pb-0.5 font-mono text-[10px] uppercase tracking-[0.24em] transition-colors ${
+                              className={`cursor-pointer border-b py-1.5 font-mono text-[10px] uppercase tracking-[0.24em] transition-colors sm:py-0 sm:pb-0.5 ${
                                 item.size === sz
                                   ? 'border-brushed-gold text-warm-ivory'
                                   : 'border-transparent text-warm-ivory/40 hover:text-warm-ivory/75'
@@ -187,23 +199,23 @@ export function BagDrawer({
                         </div>
 
                         {/* Minimal Quantity Controls */}
-                        <div className="inline-flex items-center gap-4">
+                        <div className="inline-flex items-center gap-1 sm:gap-4">
                           <button
                             type="button"
                             aria-label="Decrease quantity"
                             onClick={() => onChangeQty(item.uid, -1)}
-                            className="cursor-pointer font-mono text-xs text-warm-ivory/60 transition-colors hover:text-warm-ivory"
+                            className="flex h-10 w-10 cursor-pointer items-center justify-center font-mono text-sm text-warm-ivory/70 transition-colors hover:text-warm-ivory sm:h-auto sm:w-auto sm:text-xs sm:text-warm-ivory/60"
                           >
                             −
                           </button>
-                          <span className="font-mono text-[11px] tabular-nums text-warm-ivory">
+                          <span className="min-w-[18px] text-center font-mono text-[11px] tabular-nums text-warm-ivory">
                             {item.qty}
                           </span>
                           <button
                             type="button"
                             aria-label="Increase quantity"
                             onClick={() => onChangeQty(item.uid, 1)}
-                            className="cursor-pointer font-mono text-xs text-warm-ivory/60 transition-colors hover:text-warm-ivory"
+                            className="flex h-10 w-10 cursor-pointer items-center justify-center font-mono text-sm text-warm-ivory/70 transition-colors hover:text-warm-ivory sm:h-auto sm:w-auto sm:text-xs sm:text-warm-ivory/60"
                           >
                             +
                           </button>
@@ -223,7 +235,7 @@ export function BagDrawer({
                         onChangeEngraving(item.uid, e.target.value)
                       }
                       placeholder="OPTIONAL"
-                      className="w-40 border-b border-warm-ivory/15 bg-transparent pb-1 text-right font-mono text-[10px] uppercase tracking-[0.26em] text-warm-ivory placeholder:text-warm-ivory/25 focus:border-brushed-gold focus:outline-none"
+                      className="w-36 border-b border-warm-ivory/15 bg-transparent pb-1 text-right font-mono text-xs uppercase tracking-[0.2em] text-warm-ivory placeholder:text-warm-ivory/25 focus:border-brushed-gold focus:outline-none sm:w-40 sm:text-[10px] sm:tracking-[0.26em]"
                     />
                   </label>
                 </div>
@@ -233,18 +245,18 @@ export function BagDrawer({
         </div>
 
         {/* Receipt Footer */}
-        <footer className="hairline-t flex flex-col gap-6 px-8 py-7">
+        <footer className="hairline-t flex flex-col gap-5 px-5 py-5 safe-bottom sm:gap-6 sm:px-8 sm:py-7">
           <div className="flex flex-col gap-2">
             <div className="flex items-baseline justify-between">
-              <span className="micro-label">COURIER · DUBAI</span>
+              <span className="micro-label">COURIER · SRI LANKA</span>
               <span className="micro-label !text-warm-ivory/70">
-                COMPLIMENTARY
+                ISLANDWIDE
               </span>
             </div>
             <div className="flex items-baseline justify-between pt-1">
               <span className="micro-label !text-warm-ivory/80">SUBTOTAL</span>
-              <span className="font-display text-3xl font-light tabular-nums text-brushed-gold">
-                ${subtotal}
+              <span className="font-display text-2xl font-light tabular-nums text-brushed-gold sm:text-3xl">
+                {formatLkr(subtotal)}
               </span>
             </div>
           </div>

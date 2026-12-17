@@ -17,17 +17,31 @@ import { Header } from './components/Header'
 import { EditorialMenu } from './components/EditorialMenu'
 import { ScrollCinemaCanvas } from './components/ScrollCinemaCanvas'
 import { CollectionSection } from './components/CollectionSection'
-import { ConfiguratorSection } from './components/ConfiguratorSection'
-import { ConciergeSection } from './components/ConciergeSection'
+import { ArchiveShowcaseSection } from './components/ArchiveShowcaseSection'
+import { ReserveOrbitalSection } from './components/ReserveOrbitalSection'
 import { FinaleSection } from './components/FinaleSection'
 import { BagDrawer } from './components/BagDrawer'
-import { CheckoutModal } from './components/CheckoutModal'
+import { CheckoutPage } from './components/CheckoutPage'
+import { ProductGridSection } from './components/ProductGridSection'
 
 gsap.registerPlugin(ScrollTrigger)
 
+type AppRoute = 'home' | 'checkout'
+
+function readInitialRoute(): AppRoute {
+  if (typeof window === 'undefined') return 'home'
+  return window.location.pathname === '/checkout' ? 'checkout' : 'home'
+}
+
 export function App() {
   const pageRef = useRef<HTMLDivElement | null>(null)
-  const { scrollToTarget, scrollToY } = useSmoothScroll()
+  const pendingChapterRef = useRef<string | null>(null)
+
+  const [route, setRoute] = useState<AppRoute>(readInitialRoute)
+  const [showPreloader, setShowPreloader] = useState(
+    () => readInitialRoute() === 'home'
+  )
+  const { scrollToTarget, scrollToY } = useSmoothScroll(route === 'home')
 
   const [loadProgress, setLoadProgress] = useState(25)
   const [stageReady, setStageReady] = useState(false)
@@ -35,7 +49,6 @@ export function App() {
 
   const [menuOpen, setMenuOpen] = useState(false)
   const [bagOpen, setBagOpen] = useState(false)
-  const [checkoutOpen, setCheckoutOpen] = useState(false)
 
   const [bag, setBag] = useState<BagItem[]>([
     {
@@ -47,17 +60,27 @@ export function App() {
     },
   ])
 
-  const [cfgScent, setCfgScent] = useState<ScentId>('noir-oud')
-  const [cfgSize, setCfgSize] = useState<FlaconSize>(50)
-  const [cfgEngraving, setCfgEngraving] = useState('')
-  const [cfgGiftNote, setCfgGiftNote] = useState('')
-
   const totalBagCount = bag.reduce((sum, item) => sum + item.qty, 0)
   const activeChapter: FilmChapter =
     FILM_CHAPTERS.find((c) => c.id === activeChapterId) ?? FILM_CHAPTERS[0]
 
-  // Master ScrollTrigger chapter sync (03–07) + editorial reveals + parallax
+  // Sync browser Back / Forward buttons with separate /checkout route
   useEffect(() => {
+    const onPopState = () => {
+      const nextRoute: AppRoute =
+        window.location.pathname === '/checkout' ? 'checkout' : 'home'
+      setRoute(nextRoute)
+      if (nextRoute === 'home') {
+        setShowPreloader(false)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  // Master ScrollTrigger chapter sync (home page only)
+  useEffect(() => {
+    if (route !== 'home') return
     const root = pageRef.current
     if (!root) return
 
@@ -67,11 +90,12 @@ export function App() {
     const isFinePointer = window.matchMedia('(pointer: fine)').matches
 
     const ctx = gsap.context(() => {
-      // Dynamic HUD chapter tracking for Chapters 02 -> 05
+      // Dynamic HUD chapter tracking for Chapters 02 -> Products -> Finale
       const trackedIds = [
         'chapter-02',
         'chapter-03',
         'chapter-04',
+        'chapter-products',
         'chapter-05',
       ]
       trackedIds.forEach((id) => {
@@ -157,8 +181,18 @@ export function App() {
       }
     }, pageRef)
 
+    // Jump to requested chapter if returning from the separate checkout page
+    if (pendingChapterRef.current) {
+      const targetId = pendingChapterRef.current
+      pendingChapterRef.current = null
+      window.setTimeout(() => {
+        const el = document.getElementById(targetId)
+        el?.scrollIntoView({ behavior: 'smooth' })
+      }, 120)
+    }
+
     return () => ctx.revert()
-  }, [])
+  }, [route])
 
   const handleNavigateChapter = useCallback(
     (chapter: FilmChapter) => {
@@ -183,53 +217,47 @@ export function App() {
     setActiveChapterId('chapter-01')
   }, [])
 
-  const handleQuickAdd = useCallback((scentId: ScentId, size: FlaconSize = 50) => {
-    setBag((prev) => {
-      const idx = prev.findIndex(
-        (item) =>
-          item.scentId === scentId && item.size === size && !item.engraving
-      )
-      if (idx !== -1) {
-        return prev.map((item, i) =>
-          i === idx ? { ...item, qty: item.qty + 1 } : item
+  const addItemToBag = useCallback(
+    (scentId: ScentId, size: FlaconSize, qty: number, openDrawer: boolean) => {
+      setBag((prev) => {
+        const idx = prev.findIndex(
+          (item) =>
+            item.scentId === scentId && item.size === size && !item.engraving
         )
-      }
-      return [
-        ...prev,
-        {
-          uid: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          scentId,
-          size,
-          engraving: '',
-          qty: 1,
-        },
-      ]
-    })
-    setBagOpen(true)
-  }, [])
-
-  const handleConfigureScent = useCallback(
-    (scentId: ScentId) => {
-      setCfgScent(scentId)
-      scrollToTarget('#chapter-03')
+        if (idx !== -1) {
+          return prev.map((item, i) =>
+            i === idx ? { ...item, qty: item.qty + qty } : item
+          )
+        }
+        return [
+          ...prev,
+          {
+            uid: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            scentId,
+            size,
+            engraving: '',
+            qty,
+          },
+        ]
+      })
+      if (openDrawer) setBagOpen(true)
     },
-    [scrollToTarget]
+    []
   )
 
-  const handleAddConfigured = useCallback(() => {
-    setBag((prev) => [
-      ...prev,
-      {
-        uid: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        scentId: cfgScent,
-        size: cfgSize,
-        engraving: cfgEngraving.trim(),
-        giftNote: cfgGiftNote.trim(),
-        qty: 1,
-      },
-    ])
-    setBagOpen(true)
-  }, [cfgScent, cfgSize, cfgEngraving, cfgGiftNote])
+  const handleAcquireFragrance = useCallback(
+    (scentId: ScentId, size: FlaconSize, qty: number) => {
+      addItemToBag(scentId, size, qty, true)
+    },
+    [addItemToBag]
+  )
+
+  const handleQuickAddInCheckout = useCallback(
+    (scentId: ScentId, size: FlaconSize = 50) => {
+      addItemToBag(scentId, size, 1, false)
+    },
+    [addItemToBag]
+  )
 
   const handleBagSizeChange = useCallback((uid: string, size: FlaconSize) => {
     setBag((prev) =>
@@ -256,13 +284,42 @@ export function App() {
     []
   )
 
-  const handleProceedToCheckout = useCallback(() => {
-    setBagOpen(false)
-    setCheckoutOpen(true)
+  const handleRemoveBagItem = useCallback((uid: string) => {
+    setBag((prev) => prev.filter((item) => item.uid !== uid))
   }, [])
 
-  const handleCompleteOrder = useCallback(() => {
-    setBag([])
+  const handleClearBagItems = useCallback((uids: string[]) => {
+    const removeSet = new Set(uids)
+    setBag((prev) => prev.filter((item) => !removeSet.has(item.uid)))
+  }, [])
+
+  // Navigate from Cart Drawer's Checkout Button -> Separate /checkout Page
+  const handleProceedToCheckout = useCallback(() => {
+    setBagOpen(false)
+    setMenuOpen(false)
+    setShowPreloader(false)
+    if (window.location.pathname !== '/checkout') {
+      window.history.pushState({ page: 'checkout' }, '', '/checkout')
+    }
+    setRoute('checkout')
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [])
+
+  const handleReturnHome = useCallback((chapterId?: string) => {
+    pendingChapterRef.current = chapterId ?? null
+    setShowPreloader(false)
+    if (window.location.pathname !== '/') {
+      window.history.pushState({ page: 'home' }, '', '/')
+    }
+    setRoute('home')
+    if (!chapterId) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+    }
+  }, [])
+
+  const handleCompleteOrder = useCallback((orderedUids: string[]) => {
+    const orderedSet = new Set(orderedUids)
+    setBag((prev) => prev.filter((item) => !orderedSet.has(item.uid)))
   }, [])
 
   const handleStageReady = useCallback(() => {
@@ -274,13 +331,36 @@ export function App() {
     setActiveChapterId('chapter-01')
   }, [scrollToY])
 
+  // SEPARATE STANDALONE CHECKOUT PAGE (/checkout)
+  if (route === 'checkout') {
+    return (
+      <div className="bg-obsidian text-warm-ivory">
+        <GrainOverlay />
+        <CustomCursor />
+        <CheckoutPage
+          items={bag}
+          onBackHome={handleReturnHome}
+          onChangeSize={handleBagSizeChange}
+          onChangeQty={handleBagQtyChange}
+          onChangeEngraving={handleBagEngravingChange}
+          onRemoveItem={handleRemoveBagItem}
+          onClearItems={handleClearBagItems}
+          onAddQuickItem={handleQuickAddInCheckout}
+          onCompleteOrder={handleCompleteOrder}
+        />
+      </div>
+    )
+  }
+
   return (
     <div ref={pageRef} className="page-shell bg-obsidian text-warm-ivory">
       <GrainOverlay />
       <CustomCursor />
-      <Preloader loadProgress={loadProgress} ready={stageReady} />
+      {showPreloader && (
+        <Preloader loadProgress={loadProgress} ready={stageReady} />
+      )}
 
-      {/* Persistent Minimal Cinema HUD */}
+      {/* Clean Luxury E-Commerce Header */}
       <Header
         activeChapter={activeChapter}
         menuOpen={menuOpen}
@@ -288,9 +368,10 @@ export function App() {
         bagCount={totalBagCount}
         onOpenBag={() => setBagOpen(true)}
         onNavigateChapter={handleNavigateChapter}
+        onOpenCheckout={handleProceedToCheckout}
       />
 
-      {/* Slide-Over Scene Jumper (01 — 07) */}
+      {/* Slide-Over Scene Jumper */}
       <EditorialMenu
         open={menuOpen}
         activeChapterId={activeChapterId}
@@ -298,7 +379,7 @@ export function App() {
         onSelectChapter={handleNavigateChapter}
       />
 
-      {/* Bottom-Left Subtle Floating WhatsApp Micro-Action (Zero Bulky Bubble) */}
+      {/* Bottom-Left Subtle Floating WhatsApp Micro-Action */}
       <a
         href={WHATSAPP_URL}
         target="_blank"
@@ -316,34 +397,26 @@ export function App() {
           onStageReady={handleStageReady}
         />
 
-        {/* Chapter 02: The Collection (Right After Hero — 10x Curved-Arc Showcase with 5s Auto-Slide) */}
-        <CollectionSection
-          onQuickAdd={handleQuickAdd}
-          onConfigureScent={handleConfigureScent}
-        />
+        {/* Chapter 02: The Collection */}
+        <CollectionSection />
 
-        {/* Chapter 05: The Bespoke (Atelier Configurator + Gift Note) */}
-        <ConfiguratorSection
-          selectedScent={cfgScent}
-          selectedSize={cfgSize}
-          engraving={cfgEngraving}
-          giftNote={cfgGiftNote}
-          onSelectScent={setCfgScent}
-          onSelectSize={setCfgSize}
-          onChangeEngraving={setCfgEngraving}
-          onChangeGiftNote={setCfgGiftNote}
-          onAddConfigured={handleAddConfigured}
-          onInspectBag={() => setBagOpen(true)}
-        />
+        {/* Chapter 03: Private Archive Interactive Flacon Showcase */}
+        <ArchiveShowcaseSection onAcquire={handleAcquireFragrance} />
 
-        {/* Chapter 06: Private Concierge (3-Step Funnel + Live Dossier) */}
-        <ConciergeSection />
+        {/* Chapter 04: Reserve Collection 6-Bottle Orbital Flow Carousel */}
+        <ReserveOrbitalSection onAcquire={handleAcquireFragrance} />
+
+        {/* Chapter 05: All Fragrances Product Grid (Directly Before Footer) */}
+        <ProductGridSection onAcquire={handleAcquireFragrance} />
       </main>
 
-      {/* Chapter 07: Finale (Soundstage End-Credits + Replay Film) */}
-      <FinaleSection onReplayFilm={handleReplayFilm} />
+      {/* Finale Footer */}
+      <FinaleSection
+        onReplayFilm={handleReplayFilm}
+        onNavigateChapter={handleNavigateChapter}
+      />
 
-      {/* Boutique-Receipt Slide-Out Cart Drawer */}
+      {/* Boutique-Receipt Slide-Out Cart Drawer -> Links Checkout Button to Separate /checkout Page */}
       <BagDrawer
         open={bagOpen}
         items={bag}
@@ -352,14 +425,6 @@ export function App() {
         onChangeQty={handleBagQtyChange}
         onChangeEngraving={handleBagEngravingChange}
         onProceedToCheckout={handleProceedToCheckout}
-      />
-
-      {/* Private Checkout Modal */}
-      <CheckoutModal
-        open={checkoutOpen}
-        items={bag}
-        onClose={() => setCheckoutOpen(false)}
-        onCompleteOrder={handleCompleteOrder}
       />
     </div>
   )

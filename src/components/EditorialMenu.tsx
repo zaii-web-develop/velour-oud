@@ -83,9 +83,9 @@ export function EditorialMenu({
         role="dialog"
         aria-modal="true"
         aria-label="Film Chapters"
-        className="hairline-l flex h-[100svh] w-full max-w-[520px] flex-col justify-between bg-obsidian/95 px-8 py-8 backdrop-blur-md md:px-10 md:py-10"
+        className="hairline-l flex h-[100svh] w-full max-w-[520px] flex-col justify-between bg-obsidian/95 px-5 py-6 safe-bottom backdrop-blur-md sm:px-8 sm:py-8 md:px-10 md:py-10"
       >
-        <div className="hairline-b flex items-center justify-between pb-6">
+        <div className="hairline-b flex items-center justify-between pb-5 sm:pb-6">
           <div className="flex flex-col gap-1">
             <span className="micro-label !text-brushed-gold/85">
               SCENE INDEX · 01 — 05
@@ -99,7 +99,7 @@ export function EditorialMenu({
             type="button"
             aria-label="Close chapters"
             onClick={onClose}
-            className="studio-link cursor-pointer font-mono text-[10px] uppercase tracking-[0.28em] text-warm-ivory/70 hover:text-warm-ivory"
+            className="studio-link min-h-[44px] cursor-pointer items-center font-mono text-[10px] uppercase tracking-[0.28em] text-warm-ivory/70 hover:text-warm-ivory sm:min-h-0"
           >
             CLOSE
           </button>
@@ -119,9 +119,9 @@ export function EditorialMenu({
                   onClose()
                   onSelectChapter(chapter)
                 }}
-                className="scene-jump-item hairline-b group flex w-full cursor-pointer items-baseline justify-between gap-4 py-4 text-left transition-colors"
+                className="scene-jump-item hairline-b group flex min-h-[60px] w-full cursor-pointer items-baseline justify-between gap-4 py-4 text-left transition-colors"
               >
-                <div className="flex items-baseline gap-5">
+                <div className="flex items-baseline gap-4 sm:gap-5">
                   <span
                     className={`font-mono text-[10px] tracking-[0.28em] tabular-nums transition-colors ${
                       isActive ? 'text-brushed-gold' : 'text-warm-ivory/40'
@@ -145,10 +145,10 @@ export function EditorialMenu({
                   </div>
                 </div>
                 <span
-                  className={`font-mono text-[10px] uppercase tracking-[0.24em] transition-opacity ${
+                  className={`shrink-0 font-mono text-[10px] uppercase tracking-[0.24em] transition-opacity ${
                     isActive
                       ? 'text-brushed-gold opacity-100'
-                      : 'text-warm-ivory/45 opacity-0 group-hover:opacity-100'
+                      : 'text-warm-ivory/50 opacity-70 sm:opacity-0 sm:group-hover:opacity-100'
                   }`}
                 >
                   {isActive ? 'NOW' : 'JUMP →'}
@@ -159,7 +159,7 @@ export function EditorialMenu({
         </nav>
 
         <div className="hairline-t flex items-center justify-between pt-5">
-          <span className="micro-label">DUBAI &amp; COLOMBO</span>
+          <span className="micro-label">COLOMBO · SRI LANKA</span>
           <span className="micro-label">35% EXTRAIT DE PARFUM</span>
         </div>
       </aside>

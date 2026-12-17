@@ -35,9 +35,9 @@ export function GoldDustOverlay() {
     const count = isMobile ? 48 : 165
     const geo = new THREE.OctahedronGeometry(0.018, 0)
     const mat = new THREE.MeshBasicMaterial({
-      color: 0xe9c349,
+      color: 0xdfb96e,
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.46,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })

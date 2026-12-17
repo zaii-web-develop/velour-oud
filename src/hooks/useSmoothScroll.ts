@@ -5,10 +5,12 @@ import Lenis from 'lenis'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function useSmoothScroll() {
+export function useSmoothScroll(enabled = true) {
   const lenisRef = useRef<Lenis | null>(null)
 
   useEffect(() => {
+    if (!enabled) return
+
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
@@ -85,7 +87,7 @@ export function useSmoothScroll() {
       lenis.destroy()
       lenisRef.current = null
     }
-  }, [])
+  }, [enabled])
 
   const scrollToTarget = useCallback((selector: string) => {
     const targetEl = document.querySelector(selector) as HTMLElement | null

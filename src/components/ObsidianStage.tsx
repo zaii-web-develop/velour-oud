@@ -28,9 +28,9 @@ const OBSIDIAN_FRAGMENT = /* glsl */ `
   uniform vec2 uPointer;
 
   void main() {
-    vec3 obsidian = vec3(0.024, 0.024, 0.032);
-    vec3 smokedBronze = vec3(0.16, 0.11, 0.038);
-    vec3 brushedGold = vec3(0.831, 0.686, 0.216);
+    vec3 obsidian = vec3(0.035, 0.035, 0.035);
+    vec3 smokedBronze = vec3(0.435, 0.325, 0.165);
+    vec3 brushedGold = vec3(0.875, 0.725, 0.431);
 
     float ridge = smoothstep(-0.22, 0.42, vElevation);
     float caustic = pow(max(0.0, sin(vUv.x * 9.0 + uTime * 0.3 + vElevation * 4.0) *
@@ -87,19 +87,19 @@ export function ObsidianStage({ scrollProgressRef }: ObsidianStageProps) {
     renderer.outputColorSpace = THREE.SRGBColorSpace
     container.appendChild(renderer.domElement)
 
-    // Key + Gold Rim + Subtle Fill Lighting
-    const ambientLight = new THREE.AmbientLight(0x2a241c, 0.9)
+    // Key + Satin Gold Rim + Smoked Bronze Fill Lighting
+    const ambientLight = new THREE.AmbientLight(0x1f1a12, 0.9)
     scene.add(ambientLight)
 
-    const keyLight = new THREE.DirectionalLight(0xffe1ab, 3.1)
+    const keyLight = new THREE.DirectionalLight(0xf6ecd7, 3.1)
     keyLight.position.set(3.5, 4.4, 4.2)
     scene.add(keyLight)
 
-    const rimLight = new THREE.PointLight(0xd4af37, 12.0, 15)
+    const rimLight = new THREE.PointLight(0xdfb96e, 12.0, 15)
     rimLight.position.set(-3.2, 2.0, -1.8)
     scene.add(rimLight)
 
-    const fillLight = new THREE.PointLight(0xe9c349, 4.8, 12)
+    const fillLight = new THREE.PointLight(0x8e6a34, 5.4, 12)
     fillLight.position.set(2.6, -2.0, 2.8)
     scene.add(fillLight)
 
@@ -146,22 +146,22 @@ export function ObsidianStage({ scrollProgressRef }: ObsidianStageProps) {
     const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat)
     flaconGroup.add(bodyMesh)
 
-    // Inner glowing amber-oud elixir chamber
+    // Inner glowing smoked-bronze elixir chamber
     const coreGeo = new THREE.BoxGeometry(1.16, 1.54, 0.48)
     const coreMat = new THREE.MeshPhysicalMaterial({
-      color: 0x5c3607,
-      emissive: 0x2c1802,
-      emissiveIntensity: 0.95,
+      color: 0x6f532a,
+      emissive: 0x2b2010,
+      emissiveIntensity: 0.9,
       roughness: 0.18,
-      metalness: 0.12,
+      metalness: 0.16,
     })
     const coreMesh = new THREE.Mesh(coreGeo, coreMat)
     coreMesh.position.y = -0.12
     flaconGroup.add(coreMesh)
 
-    // Brushed gold atomizer collar
+    // Satin midnight-gold atomizer collar
     const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xd4af37,
+      color: 0xdfb96e,
       roughness: 0.24,
       metalness: 0.95,
     })
@@ -170,10 +170,10 @@ export function ObsidianStage({ scrollProgressRef }: ObsidianStageProps) {
     collarMesh.position.y = 1.1
     flaconGroup.add(collarMesh)
 
-    // Weighted obsidian cap with brushed gold crown inlay
+    // Weighted midnight obsidian cap with satin gold crown inlay
     const capGeo = new THREE.BoxGeometry(0.78, 0.58, 0.58)
     const capMat = new THREE.MeshPhysicalMaterial({
-      color: 0x101014,
+      color: 0x0b0b0a,
       roughness: 0.16,
       metalness: 0.45,
       clearcoat: 0.92,
@@ -194,10 +194,10 @@ export function ObsidianStage({ scrollProgressRef }: ObsidianStageProps) {
     plaqueMesh.position.set(0, 0.08, 0.375)
     flaconGroup.add(plaqueMesh)
 
-    // Subtle orbiting hairline gold rings
+    // Subtle orbiting hairline satin-gold rings
     const ringGeo = new THREE.TorusGeometry(1.78, 0.009, 12, 96)
     const ringMat = new THREE.MeshBasicMaterial({
-      color: 0xd4af37,
+      color: 0xd4ae62,
       transparent: true,
       opacity: 0.34,
     })
@@ -206,13 +206,13 @@ export function ObsidianStage({ scrollProgressRef }: ObsidianStageProps) {
     haloMesh.rotation.y = -Math.PI * 0.14
     flaconGroup.add(haloMesh)
 
-    // 3. Swirling Golden Mist Particles orbiting the bottle
+    // 3. Swirling Champagne Gold Mist Particles orbiting the bottle
     const mistCount = isMobile ? 60 : 180
     const mistGeo = new THREE.SphereGeometry(0.028, 6, 6)
     const mistMat = new THREE.MeshBasicMaterial({
-      color: 0xd4af37,
+      color: 0xdfb96e,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.4,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     })
